@@ -1,0 +1,28 @@
+{
+  "name": "toxie-pop",
+  "private": true,
+  "version": "0.0.0",
+  "main": "server/index.ts",
+  "type": "module",
+  "description": "Shoot Them Up en TypeScript",
+  
+  "scripts": {
+    "test": "node --test",
+    "test:watch": "node --test --watch",
+    "client:start": "vite --port=8000 client",
+    "client:build": "tsc && vite build",
+    "client:preview": "vite preview",
+    "server": "node .",
+    "server:watch": "node --watch ."
+  },
+  "devDependencies": {
+    "@types/node": "^25.3.3",
+    "prettier": "^3.8.1",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.1"
+  },
+  "dependencies": {
+    "socket.io": "^4.8.3",
+    "socket.io-client": "^4.8.3"
+  }
+}
