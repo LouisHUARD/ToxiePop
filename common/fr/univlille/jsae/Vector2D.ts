@@ -23,4 +23,8 @@ export class Vector2D {
 			return new Vector2D(this.x / this.r, this.y / this.r);
 		}
 	}
+
+	isNull() {
+		return this.x == 0 && this.y == 0;
+	}
 }

@@ -1,0 +1,19 @@
+import type { Entity } from '../common/fr/univlille/jsae/Entity.ts';
+import type { Vector2D } from '../common/fr/univlille/jsae/Vector2D.ts';
+
+export class MovementManager {
+	readonly MAXSPEED: number;
+
+	constructor(MAXSPEED: number) {
+		this.MAXSPEED = MAXSPEED;
+	}
+
+	verifyMovement(entity: Entity, moveRequest: Vector2D): boolean {
+		//Vecteur nul => Pas de calcul à faire
+		if (moveRequest.isNull()) return false;
+		//Vecteur fait sortir de l'écran => On réduit à un vecteur
+
+
+		return true;
+	}
+}
