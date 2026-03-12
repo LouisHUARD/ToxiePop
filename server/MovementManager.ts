@@ -12,7 +12,11 @@ export class MovementManager {
 		//Vecteur nul => Pas de calcul à faire
 		if (moveRequest.isNull()) return false;
 		//Vecteur fait sortir de l'écran => On réduit à un vecteur
-
+		const norm = moveRequest.normalize();
+        if (norm) {
+            entity.x += norm.x * this.MAXSPEED;
+            entity.y += norm.y * this.MAXSPEED;
+        }
 
 		return true;
 	}
