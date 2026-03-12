@@ -1,0 +1,33 @@
+//https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise
+
+
+export class AssetManager {
+    private static images: Map<string, HTMLImageElement> = new Map();
+
+    public static async loadAll(): Promise<void> {
+        const assets = [
+            { name: 'perso0', url: '/image/perso1.png' },
+            { name: 'perso1', url: '/image/perso2.png' },
+            { name: 'perso2', url: '/image/perso3.png' },
+            { name: 'enemy', url: '/image/monster.png' },
+            { name: 'heart', url: '/image/heart.png' }
+            ];
+
+        const tickets = assets.map(asset => {
+            return new Promise<void>((resolve) => {
+                const img = new Image();
+                img.src = asset.url;
+                img.onload = () => {
+                    this.images.set(asset.name, img);
+                    resolve(); 
+                };
+            });
+        });
+
+        await Promise.all(tickets);
+    }
+
+    public static getImage(name: string): HTMLImageElement {
+        return this.images.get(name)!;
+    }
+}
