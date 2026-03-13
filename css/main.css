@@ -1,0 +1,113 @@
+@font-face {
+  font-family: 'Fredoka One';
+  src: url(https://fonts.gstatic.com/s/fredokaone/v15/k3kUo8kEI-tA1RRcTZGmTlHGCac.woff2) format('woff2');
+}
+
+* { margin: 0; box-sizing: border-box; }
+
+body { 
+    background-color: #2b2853; 
+    font-family: 'Fredoka One'; 
+
+}
+
+.view { 
+    position: absolute; 
+    width: 100%; 
+    height: 100vh; 
+    opacity: 0; 
+    pointer-events: none; 
+    transition: opacity 0.3s ease-in-out; 
+    display: flex; 
+    flex-direction: column; 
+    justify-content: center; 
+    align-items: center; 
+
+}
+
+.view.active { opacity: 1; pointer-events: all; }
+
+.flex-row { display: flex; align-items: center; gap: 20px; margin-bottom: 40px; }
+.flex-column { display: flex; flex-direction: column; align-items: center; gap: 20px; margin-bottom: 40px; }
+.btn-group { display: flex; gap: 30px; }
+
+.logo { filter: drop-shadow(0px 4px 0px rgba(0,0,0,0.5)); margin-bottom: 5px; }
+#view-connexion .logo { width: 280px; }
+#view-accueil .logo { width: 300px; margin-bottom: 20px; }
+#view-profil .logo { width: 250px; }
+
+.title { 
+    font-size: 2.8rem; 
+    color: #63a4ff; 
+    -webkit-text-stroke: 2px black; 
+    text-shadow: 0px 4px 0px black; 
+    letter-spacing: 2px; 
+    margin-bottom: 40px; 
+}
+
+.arrow-btn { 
+    width: 60px; height: 60px; border-radius: 50%; 
+    background-color: #a3c2e0; border: 4px solid #ccdff0; 
+    color: #375b9c; font-size: 2rem; cursor: pointer; 
+    box-shadow: 0px 4px 0px rgba(0,0,0,0.5); 
+}
+.arrow-btn:active { transform: translateY(4px); box-shadow: 0px 0px 0px transparent; }
+
+
+.btn-style { 
+    background-color: #a3c2e0; 
+    border: 6px solid white; 
+    border-radius: 40px; 
+    font-family: inherit; 
+    color: #63a4ff; 
+    -webkit-text-stroke: 1.5px black; 
+    text-shadow: 0px 2px 0px black; 
+    cursor: pointer; 
+    box-shadow: 0px 6px 0px rgba(0,0,0,0.5); 
+
+}
+.btn-style:active { transform: translateY(6px); box-shadow: 0px 0px 0px transparent; }
+
+.btn-large { padding: 15px 50px; font-size: 1.6rem; }
+.btn-medium { padding: 15px 40px; font-size: 1.5rem; }
+.btn-small { padding: 10px 30px; font-size: 1.2rem; }
+.btn-red { background-color: #e0a3a3; color: #9c3737; border-color: #f0cccc; }
+
+.css-avatar { width: 70px; height: 70px; border-radius: 50%; border: 3px solid #5587d6; position: relative; overflow: hidden; background-color: transparent; }
+.css-avatar::before { content: ''; position: absolute; width: 26px; height: 26px; background-color: #5587d6; border-radius: 50%; top: 12px; left: 50%; transform: translateX(-50%); }
+.css-avatar::after { content: ''; position: absolute; width: 48px; height: 30px; background-color: #5587d6; border-radius: 24px 24px 0 0; bottom: -5px; left: 50%; transform: translateX(-50%); }
+
+.character-preview { width: 130px; height: 130px; object-fit: contain; filter: drop-shadow(0px 8px 0px rgba(0,0,0,0.5)); }
+
+.input-main { 
+    background-color: white; 
+    border: 8px solid #a3c2e0; 
+    border-radius: 35px; 
+    padding: 12px 40px; 
+    width: 350px; 
+    font-family: inherit; 
+    font-size: 1.5rem; 
+    color: #63a4ff; 
+    text-align: center; 
+    outline: none; 
+    box-shadow: inset 0px 0px 0px 4px white, 0px 4px 0px rgba(0,0,0,0.3); 
+    -webkit-text-stroke: 1px #5587d6; 
+    text-transform: uppercase; 
+}
+
+.buttons-scatter-container { position: relative; width: 100%; max-width: 900px; height: 400px; }
+.action-btn { position: absolute; padding: 15px 45px; font-size: 1.5rem; width: 220px; letter-spacing: 1px;}
+.btn-solo { top: 20px; left: 20%; }
+.btn-profil { top: -20px; right: 15%; }
+
+#view-game-over .title { color: #ff4d4d; -webkit-text-stroke: 2px #4a0000; }
+.score-display { font-size: 2.5rem; color: #fff; text-shadow: 2px 2px 0 #000; }
+.game-over-text { font-size: 1.2rem; color: #a3c2e0; }
+
+.bubble-explode { animation: pop 0.3s ease-out forwards; }
+
+@keyframes pop { 
+    0% { transform: scale(1); opacity: 1; filter: brightness(1); } 
+    50% { transform: scale(1.3); opacity: 0.7; filter: brightness(1.5); } 
+    100% { transform: scale(1.8); opacity: 0; filter: brightness(2); } 
+}
