@@ -1,27 +1,78 @@
 <!DOCTYPE html>
-<html>
-
+<html lang="fr">
 <head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1" />
-
-	<title>JSAÉ - TP Canvas</title>
-
-	<link rel="stylesheet" href="css/main.css" />
-	<style>
-		canvas {
-			/* tapez ici votre code CSS */
-		}
-	</style>
-	<script type="module" src="/src/main.ts"></script>
-	<!--
-	NB: avec Vite on met directement notre fichier ts en src de la balise script ci-dessus
-	mais ce n'est pas le .ts qui est vraiment chargé par le navigateur, Vite le compile à la volée
-	cf. https://vite.dev/guide/features#html
-	-->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toxie</title>
+    <script src="/client/src/main.ts" defer type="module"></script>
+    <link rel="stylesheet" href="css/main.css" />
 </head>
 <body>
-	<h1><em>JSAÉ</em> / TP1 - Canvas</h1>
-	<canvas class="gameCanvas" width="600" height="400"></canvas>
+
+    <div id="view-connexion" class="view active">
+        <img src="/image/Logo_Toxie.png" alt="Toxie Logo" class="logo">
+        <h1 class="title">CONNEXION</h1>
+        
+        <div class="flex-row">
+            <div class="css-avatar"></div>
+            <input type="text" id="pseudo-input" class="input-main" placeholder="PSEUDO">
+        </div>
+
+        <div class="flex-row" style="gap: 40px;">
+            <button id="btn-prev-login" class="arrow-btn">←</button>
+            <img src="/image/perso1.png" alt="Personnage" id="character-display-login" class="character-preview">
+            <button id="btn-next-login" class="arrow-btn">→</button>
+        </div>
+
+        <button id="btn-continue" class="btn-style btn-large">CONTINUER</button>
+    </div>
+
+    <div id="view-accueil" class="view">
+        <img src="/image/Logo_Toxie.png" alt="Toxie Logo" class="logo">
+        <h1 class="title">ACCUEIL</h1>
+        <div class="buttons-scatter-container">
+            <button class="btn-style action-btn btn-solo" id="btn-solo">SOLO</button>
+            <button class="btn-style action-btn btn-profil" id="btn-profil">PROFIL</button>
+        </div>
+    </div>
+
+    <div id="view-profil" class="view">
+        <img src="/image/Logo_Toxie.png" alt="Toxie Logo" class="logo">
+        <h1 class="title">PROFIL</h1>
+
+        <div class="flex-row">
+            <div class="css-avatar"></div>
+            <input type="text" id="profil-pseudo-input" class="input-main" placeholder="PSEUDO">
+        </div>
+
+        <div class="flex-row" style="gap: 40px;">
+            <button id="btn-prev-profil" class="arrow-btn">←</button>
+            <img src="/image/perso1.png" alt="Personnage" id="character-display-profil" class="character-preview">
+            <button id="btn-next-profil" class="arrow-btn">→</button>
+        </div>
+
+        <div class="btn-group">
+            <button id="btn-profile-menu" class="btn-style btn-small">VALIDER ET RETOUR</button>
+        </div>
+    </div>
+
+	<div id="view-game-over" class="view">
+        <h1 class="title">GAME OVER</h1>
+        
+        <div class="flex-column">
+            <div id="game-over-score" class="score-display">SCORE : 0</div>
+            <div class="game-over-text">Dommage, tu as bien survécu !</div>
+        </div>
+
+        <div class="btn-group">
+            <button id="btn-replay" class="btn-style btn-medium">REJOUER</button>
+            <button id="btn-menu-from-game" class="btn-style btn-medium btn-red">MENU</button>
+        </div>
+    </div>
+
+    <div id="view-game" class="view">
+        <canvas id="gameCanvas"></canvas>
+    </div>
+
 </body>
 </html>
