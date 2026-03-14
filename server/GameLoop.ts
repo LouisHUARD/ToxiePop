@@ -53,8 +53,7 @@ export class GameLoop {
 	}
 
 
-
-		update() {
+	update() {
         this.monsterList.forEach(m => {
 			if(m.x>300){
 				m.x -= m.speedX; 
@@ -65,8 +64,27 @@ export class GameLoop {
 		for (let i = this.bulletList.length - 1; i >= 0; i--) {
 			const b = this.bulletList[i];
 			b.x += b.velocity.x;
+
+            let bulletHit = false;
+
+            for (let j = this.monsterList.length - 1; j >= 0; j--) {
+                const m = this.monsterList[j];
+                
+                if (b.x < m.x + m.width && b.x + b.width > m.x && b.y < m.y + m.height && b.y + b.height > m.y) { // 2 premiere conditions pour la balle de droite a gauche et les 2 dernières de haut en bas
+                    
+                    bulletHit = true;
+                    
+                    this.monsterList.splice(j, 1); // supprime le monstre de la liste
+                    
+                    const mIndex = this.entities.indexOf(m); 
+                    if (mIndex !== -1) this.entities.splice(mIndex, 1); // supprime le monstre de la liste
+                    
+                    break; 
+                }
+            }
+
 			// Si la balle sort de l'écran on la supprime
-			if (b.x > 1000) {
+			if (bulletHit || b.x > 1000) {
 				// On retire la balle de la liste bullet
 				this.bulletList.splice(i, 1);
 
@@ -79,6 +97,4 @@ export class GameLoop {
 			}
 		}   
     }
-
-
 }
