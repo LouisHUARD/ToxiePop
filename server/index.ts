@@ -1,6 +1,7 @@
 //import process from 'node:process';
 import http from 'http';
 import { env } from 'node:process';
+import 'dotenv/config'; // sert à avoir les variables d'environnement hors du mode debug
 import { Server as IOServer } from 'socket.io';
 import { Vector2D } from '../common/fr/univlille/jsae/Vector2D.ts';
 
@@ -55,7 +56,7 @@ io.on('connection', socket => {
 });
 
 let port = env.PORT;
-if (typeof port == undefined || port?.length == 0) {
+if (port == undefined || port?.length == 0) {
 	port = '8080';
 }
 httpServer.listen(port, () => {

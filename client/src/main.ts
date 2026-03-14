@@ -1,5 +1,5 @@
 import type { Socket } from 'socket.io-client';
-
+import { navigateTo } from './router.ts';
 import { io } from 'socket.io-client';
 import type {
 	ClientToServerEvents,
@@ -9,10 +9,41 @@ import { Entity } from '../../common/fr/univlille/jsae/Entity.ts';
 import { AssetManager } from './AssetManager.ts';
 
 let image:HTMLImageElement;
+
 AssetManager.loadAll().then(()=>
 	image=AssetManager.getImage("perso0")
 );
 
+
+let globalPseudo = "JOUEUR 1";
+
+const inputPseudo = document.getElementById('pseudo-input') as HTMLInputElement;
+const profilPseudoInput = document.getElementById('profil-pseudo-input') as HTMLInputElement;
+
+
+function animateAndNavigate(buttonElement: HTMLElement, viewId: string, callback: Function | null = null) {
+    buttonElement.classList.add('bubble-explode');
+    setTimeout(() => {
+        navigateTo(viewId);
+        buttonElement.classList.remove('bubble-explode');
+        if (callback) callback();
+    }, 300);
+}
+
+document.getElementById('btn-continue')?.addEventListener('click', (e) => {
+    if(inputPseudo.value.trim() !== "") globalPseudo = inputPseudo.value;
+    animateAndNavigate(e.currentTarget as HTMLElement, 'view-accueil');
+});
+
+document.getElementById('btn-profil')?.addEventListener('click', (e) => {
+    profilPseudoInput.value = globalPseudo;
+    animateAndNavigate(e.currentTarget as HTMLElement, 'view-profil');
+});
+
+document.getElementById('btn-profile-menu')?.addEventListener('click', (e) => {
+    if(profilPseudoInput.value.trim() !== "") globalPseudo = profilPseudoInput.value;
+    animateAndNavigate(e.currentTarget as HTMLElement, 'view-accueil');
+});
 
 const socket: Socket<ServerToClientEvents, ClientToServerEvents> = io(
 	window.location.hostname + ':8080'
@@ -21,14 +52,10 @@ const socket: Socket<ServerToClientEvents, ClientToServerEvents> = io(
 const canvas = document.querySelector<HTMLCanvasElement>('.gameCanvas')!,
 	context = canvas.getContext('2d')!;
 
-const canvasResizeObserver = new ResizeObserver(() => resampleCanvas());
-canvasResizeObserver.observe(canvas);
-
 function resampleCanvas() {
 	canvas.width = canvas.clientWidth;
 	canvas.height = canvas.clientHeight;
 }
-
 
 
 let entities: Entity[] = new Array<Entity>();
@@ -118,7 +145,6 @@ setInterval(moveMonster, 1000 / 60);
 
 function render() {
 	context.clearRect(0, 0, canvas.width, canvas.height);
-
 	entities.forEach(entity => {
 		renderEntity(entity);
 	});
