@@ -8,6 +8,11 @@ import type {
 import { Entity } from '../../common/fr/univlille/jsae/Entity.ts';
 import { AssetManager } from './AssetManager.ts';
 
+let image:HTMLImageElement;
+AssetManager.loadAll().then(()=>
+	image=AssetManager.getImage("perso0")
+);
+
 
 const socket: Socket<ServerToClientEvents, ClientToServerEvents> = io(
 	window.location.hostname + ':8080'
@@ -36,8 +41,12 @@ socket.on('startRendering', () => {
 	render();
 });
 
-let vx = 0;
-let vy = 0;
+
+
+let up:boolean=false;
+let down:boolean=false;
+let left:boolean=false;
+let right:boolean=false;
 
 window.addEventListener('keydown', handleKeyDownOnCanvas);
 window.addEventListener('keyup', handleKeyUpOnCanvas);
@@ -45,19 +54,19 @@ function handleKeyDownOnCanvas(event: KeyboardEvent) {
 	switch (event.key) {
 		case 'ArrowRight':
 			event.preventDefault();
-			vx += 1;
+			right=true;
 			break;
 		case 'ArrowLeft':
 			event.preventDefault();
-			vx -= 1;
+			left=true;
 			break;
 		case 'ArrowUp':
 			event.preventDefault();
-			vy = 1;
+			up=true;
 			break;
 		case 'ArrowDown':
 			event.preventDefault();
-			vy = -1;
+			down=true;
 			break;
 	}
 }
@@ -66,25 +75,41 @@ function handleKeyUpOnCanvas(event: KeyboardEvent) {
 	switch (event.key) {
 		case 'ArrowRight':
 			event.preventDefault();
-			vx -= 1;
+			right=false;
 			break;
 		case 'ArrowLeft':
 			event.preventDefault();
-			vx += 1;
+			left=false;
 			break;
 		case 'ArrowUp':
 			event.preventDefault();
-			vy -= 1;
+			up=false;
 			break;
 		case 'ArrowDown': {
 			event.preventDefault();
-			vy += 1;
+			down=false;
 			break;
 		}
 	}
 }
 
 function moveMonster() {
+	let vx = 0;
+	let vy = 0;
+	
+	if(up){
+		vy-=1;
+	}
+	if(down){
+		vy+=1;
+	}
+	if(left){
+		vx-=1;
+	}
+	if(right){
+		vx+=1;
+	}
+	
 	socket.emit('playerRequestsMove', vx,vy);
 }
 
@@ -92,7 +117,6 @@ setInterval(moveMonster, 1000 / 60);
 
 
 function render() {
-	console.log("rendering...");
 	context.clearRect(0, 0, canvas.width, canvas.height);
 
 	entities.forEach(entity => {
@@ -101,8 +125,8 @@ function render() {
 	requestAnimationFrame(render);
 }
 
-// let image=AssetManager.getImage("perso0");
-// console.log(image);
 function renderEntity(entity: Entity) {
-	// context.drawImage(image, entity.x, entity.y);
+	const topLeftX=entity.x-(entity.width/2);
+	const topLeftY=entity.y-(entity.height/2)
+	context.drawImage(image, topLeftX, topLeftY, entity.width, entity.height);
 }
