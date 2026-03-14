@@ -52,6 +52,13 @@ io.on('connection', socket => {
 
 	socket.on('disconnect', () => {
 		console.log(`Déconnexion du client ${socket.id}`);
+
+		// SANS CA, si on fait f5, le perso d'avant n'est pas supprimé, donc on le supp de la liste
+        const index = gameLoop.entities.indexOf(player);
+        if (index !== -1) {
+            gameLoop.entities.splice(index, 1);
+        } 
+        io.emit('sendEntitiesPositions', gameLoop.entities);
 	});
 });
 
