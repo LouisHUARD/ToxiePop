@@ -7,12 +7,18 @@ import type {
 } from '../../common/fr/univlille/jsae/EventTypes.ts';
 import { Entity } from '../../common/fr/univlille/jsae/Entity.ts';
 import { AssetManager } from './AssetManager.ts';
+import type { MovementManager } from './MovementManager/MovementManager.ts';
+import { KeyMovementManager } from './MovementManager/KeyMovementManager.ts';
+import { MouseMovementManager } from './MovementManager/MouseMovementManager.ts';
 
-let image:HTMLImageElement;
-AssetManager.loadAll().then(()=>
-	image=AssetManager.getImage("perso0")
-);
+let image: HTMLImageElement;
+AssetManager.loadAll().then(() => (image = AssetManager.getImage('perso0')));
 
+let mmm = new MouseMovementManager(window);
+let kmm = new KeyMovementManager(window);
+let movementManager: MovementManager;
+
+movementManager = kmm;
 
 const socket: Socket<ServerToClientEvents, ClientToServerEvents> = io(
 	window.location.hostname + ':8080'
@@ -29,8 +35,6 @@ function resampleCanvas() {
 	canvas.height = canvas.clientHeight;
 }
 
-
-
 let entities: Entity[] = new Array<Entity>();
 
 socket.on('sendEntitiesPositions', serverEntites => {
@@ -41,80 +45,12 @@ socket.on('startRendering', () => {
 	render();
 });
 
-
-
-let up:boolean=false;
-let down:boolean=false;
-let left:boolean=false;
-let right:boolean=false;
-
-window.addEventListener('keydown', handleKeyDownOnCanvas);
-window.addEventListener('keyup', handleKeyUpOnCanvas);
-function handleKeyDownOnCanvas(event: KeyboardEvent) {
-	switch (event.key) {
-		case 'ArrowRight':
-			event.preventDefault();
-			right=true;
-			break;
-		case 'ArrowLeft':
-			event.preventDefault();
-			left=true;
-			break;
-		case 'ArrowUp':
-			event.preventDefault();
-			up=true;
-			break;
-		case 'ArrowDown':
-			event.preventDefault();
-			down=true;
-			break;
-	}
-}
-
-function handleKeyUpOnCanvas(event: KeyboardEvent) {
-	switch (event.key) {
-		case 'ArrowRight':
-			event.preventDefault();
-			right=false;
-			break;
-		case 'ArrowLeft':
-			event.preventDefault();
-			left=false;
-			break;
-		case 'ArrowUp':
-			event.preventDefault();
-			up=false;
-			break;
-		case 'ArrowDown': {
-			event.preventDefault();
-			down=false;
-			break;
-		}
-	}
-}
-
 function moveMonster() {
-	let vx = 0;
-	let vy = 0;
-	
-	if(up){
-		vy-=1;
-	}
-	if(down){
-		vy+=1;
-	}
-	if(left){
-		vx-=1;
-	}
-	if(right){
-		vx+=1;
-	}
-	
-	socket.emit('playerRequestsMove', vx,vy);
+	let direction = movementManager.getDirection();
+	socket.emit('playerRequestsMove', direction.x, direction.y);
 }
 
 setInterval(moveMonster, 1000 / 60);
-
 
 function render() {
 	context.clearRect(0, 0, canvas.width, canvas.height);
@@ -126,7 +62,7 @@ function render() {
 }
 
 function renderEntity(entity: Entity) {
-	const topLeftX=entity.x-(entity.width/2);
-	const topLeftY=entity.y-(entity.height/2)
+	const topLeftX = entity.x - entity.width / 2;
+	const topLeftY = entity.y - entity.height / 2;
 	context.drawImage(image, topLeftX, topLeftY, entity.width, entity.height);
 }

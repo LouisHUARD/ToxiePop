@@ -36,15 +36,15 @@ io.on('connection', socket => {
 	console.log(`Nouvelle connexion du client ${socket.id}`);
 
 	//Envoie de l'historique à celui qui se connecte
-	let player=new Player("test",50,50,100,100)
+	let player = new Player('test', 50, 50, 100, 100);
 	gameLoop.addPlayer(player);
 	io.emit('sendEntitiesPositions', gameLoop.entities);
 	socket.emit('startRendering');
 
-	socket.on('playerRequestsMove', (vx: number, vy:number) => {
-		console.log(`(${vx},${vy}) pour ${socket.id}`);
+	socket.on('playerRequestsMove', (vx: number, vy: number) => {
+		// console.log(`(${vx},${vy}) pour ${socket.id}`);
 
-		mm.attemptMovement(player, new Vector2D(vx,vy));
+		mm.attemptMovement(player, new Vector2D(vx, vy));
 
 		io.emit('sendEntitiesPositions', gameLoop.entities);
 	});
@@ -55,7 +55,8 @@ io.on('connection', socket => {
 });
 
 let port = env.PORT;
-if (typeof port == undefined || port?.length == 0) {
+if (port == undefined || port?.length == 0) {
+	console.log('salut');
 	port = '8080';
 }
 httpServer.listen(port, () => {

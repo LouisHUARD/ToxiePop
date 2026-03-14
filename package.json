@@ -13,7 +13,7 @@
     "client:build": "tsc && vite build",
     "client:preview": "vite preview",
     "server": "node .",
-    "server:watch": "node --watch ."
+    "server:watch": "node --env-file=.env --watch ."
   },
   "devDependencies": {
     "@types/node": "^25.3.3",
