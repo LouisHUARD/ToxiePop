@@ -10,13 +10,10 @@ import { AssetManager } from './AssetManager.ts';
 
 let image:HTMLImageElement;
 
-AssetManager.loadAll().then(()=>
-	image=AssetManager.getImage("perso0")
-);
-
+AssetManager.loadAll();
 
 let globalPseudo = "JOUEUR 1";
-
+let globalCharIndex = 0;
 const inputPseudo = document.getElementById('pseudo-input') as HTMLInputElement;
 const profilPseudoInput = document.getElementById('profil-pseudo-input') as HTMLInputElement;
 
@@ -43,6 +40,13 @@ document.getElementById('btn-profil')?.addEventListener('click', (e) => {
 document.getElementById('btn-profile-menu')?.addEventListener('click', (e) => {
     if(profilPseudoInput.value.trim() !== "") globalPseudo = profilPseudoInput.value;
     animateAndNavigate(e.currentTarget as HTMLElement, 'view-accueil');
+});
+
+let isPlaying = false; 
+
+document.getElementById('btn-solo')?.addEventListener('click', (e) => {
+    isPlaying = true;
+    animateAndNavigate(e.currentTarget as HTMLElement, 'view-game', initGame);
 });
 
 const socket: Socket<ServerToClientEvents, ClientToServerEvents> = io(
@@ -145,6 +149,7 @@ setInterval(moveMonster, 1000 / 60);
 
 function render() {
 	context.clearRect(0, 0, canvas.width, canvas.height);
+	image = AssetManager.getImage(`perso${globalCharIndex}`);
 	entities.forEach(entity => {
 		renderEntity(entity);
 	});
@@ -155,4 +160,10 @@ function renderEntity(entity: Entity) {
 	const topLeftX=entity.x-(entity.width/2);
 	const topLeftY=entity.y-(entity.height/2)
 	context.drawImage(image, topLeftX, topLeftY, entity.width, entity.height);
+}
+
+function initGame() {
+    const canvasResizeObserver = new ResizeObserver(() => resampleCanvas());
+	canvasResizeObserver.observe(canvas);
+    requestAnimationFrame(render); 
 }
