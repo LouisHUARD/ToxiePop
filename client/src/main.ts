@@ -14,8 +14,22 @@ AssetManager.loadAll();
 
 let globalPseudo = "JOUEUR 1";
 let globalCharIndex = 0;
+const characters = ['/image/perso1.png', '/image/perso2.png', '/image/perso3.png'];
+const charDisplayLogin = document.getElementById('character-display-login') as HTMLImageElement;
+const charDisplayProfil = document.getElementById('character-display-profil') as HTMLImageElement;
 const inputPseudo = document.getElementById('pseudo-input') as HTMLInputElement;
 const profilPseudoInput = document.getElementById('profil-pseudo-input') as HTMLInputElement;
+
+
+function updateCharImage() {
+    if(charDisplayLogin) charDisplayLogin.src = characters[globalCharIndex];
+    if(charDisplayProfil) charDisplayProfil.src = characters[globalCharIndex];
+}
+
+document.getElementById('btn-next-login')?.addEventListener('click', () => { globalCharIndex = (globalCharIndex + 1) % characters.length; updateCharImage(); });
+document.getElementById('btn-prev-login')?.addEventListener('click', () => { globalCharIndex = (globalCharIndex - 1 + characters.length) % characters.length; updateCharImage(); });
+document.getElementById('btn-next-profil')?.addEventListener('click', () => { globalCharIndex = (globalCharIndex + 1) % characters.length; updateCharImage(); });
+document.getElementById('btn-prev-profil')?.addEventListener('click', () => { globalCharIndex = (globalCharIndex - 1 + characters.length) % characters.length; updateCharImage(); });
 
 
 function animateAndNavigate(buttonElement: HTMLElement, viewId: string, callback: Function | null = null) {
