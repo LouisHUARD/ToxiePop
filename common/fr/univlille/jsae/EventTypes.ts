@@ -8,7 +8,7 @@ export interface ServerToClientEvents {
 export interface ClientToServerEvents {
 	playerRequestsMove: (x: number, y:number) => void;
 	playerShoots: () => void;
-
+	restartGame: () => void; 
 }
 
 export interface InterServerEvents {

@@ -28,10 +28,11 @@ export class GameLoop {
 		this.entities.push(player);
 	}
 
-	removePlayer() {
-		this.playerList = []; //pour eviter que un joueur fantome tire a notre place
-		this.monsterList = [];
-		this.entities = [];
+    resetGame() {
+        this.playerList = [];
+        this.monsterList = [];
+        this.bulletList = [];
+        this.entities = [];
     }
 
 	spawnMonster() {
@@ -52,49 +53,74 @@ export class GameLoop {
         this.entities.push(bullet);
 	}
 
+    checkCollision(entity1: Entity, entity2: Entity): boolean {
+        return (entity1.x < entity2.x + entity2.width &&
+                entity1.x + entity1.width > entity2.x &&
+                entity1.y < entity2.y + entity2.height &&
+                entity1.y + entity1.height > entity2.y);
+    }
 
-	update() {
-        this.monsterList.forEach(m => {
-			if(m.x>300){
-				m.x -= m.speedX; 
-			}
-			m.y += Math.sin(Date.now() / 300 + m.patern) * 2; //mouvement
-		});
+    removeEntityFromGlobals(entity: Entity) {
+        const index = this.entities.indexOf(entity);
+        if (index !== -1) {
+            this.entities.splice(index, 1);
+        }
+    }
 
-		for (let i = this.bulletList.length - 1; i >= 0; i--) {
-			const b = this.bulletList[i];
-			b.x += b.velocity.x;
+    updateMonsters() {
+        for (let j = this.monsterList.length - 1; j >= 0; j--) {
+            const m = this.monsterList[j];
+            
+            if (m.x > 300) m.x -= m.speedX; 
+            m.y += Math.sin(Date.now() / 300 + m.patern) * 2;
 
+            let monsterDied = false;
+
+            for (let pIndex = this.playerList.length - 1; pIndex >= 0; pIndex--) {
+                const p = this.playerList[pIndex];
+
+                if (this.checkCollision(p, m)) {
+                    this.playerList.splice(pIndex, 1);
+                    this.removeEntityFromGlobals(p);
+                    monsterDied = true;
+                    break;
+                }
+            }
+
+            if (monsterDied) {
+                this.monsterList.splice(j, 1);
+                this.removeEntityFromGlobals(m);
+            }
+        }
+    }
+
+    updateBullets() {
+        for (let i = this.bulletList.length - 1; i >= 0; i--) {
+            const b = this.bulletList[i];
+            b.x += b.velocity.x;
+            
             let bulletHit = false;
 
             for (let j = this.monsterList.length - 1; j >= 0; j--) {
                 const m = this.monsterList[j];
                 
-                if (b.x < m.x + m.width && b.x + b.width > m.x && b.y < m.y + m.height && b.y + b.height > m.y) { // 2 premiere conditions pour la balle de droite a gauche et les 2 dernières de haut en bas
-                    
+                if (this.checkCollision(b, m)) {
+                    this.monsterList.splice(j, 1);
+                    this.removeEntityFromGlobals(m);
                     bulletHit = true;
-                    
-                    this.monsterList.splice(j, 1); // supprime le monstre de la liste
-                    
-                    const mIndex = this.entities.indexOf(m); 
-                    if (mIndex !== -1) this.entities.splice(mIndex, 1); // supprime le monstre de la liste
-                    
-                    break; 
+                    break;
                 }
             }
 
-			// Si la balle sort de l'écran on la supprime
-			if (bulletHit || b.x > 1000) {
-				// On retire la balle de la liste bullet
-				this.bulletList.splice(i, 1);
+            if (bulletHit || b.x > 1000) {
+                this.bulletList.splice(i, 1);
+                this.removeEntityFromGlobals(b);
+            }
+        }
+    }
 
-				// On cherche où est la balle dans entities pour la retirer de là aussi
-				const indexGlobal = this.entities.indexOf(b);
-
-				if (indexGlobal !== -1) {
-					this.entities.splice(indexGlobal, 1);
-				}
-			}
-		}   
+	update() {
+        this.updateMonsters();
+        this.updateBullets();
     }
 }

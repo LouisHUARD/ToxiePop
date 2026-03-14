@@ -64,6 +64,7 @@ function animateAndNavigate(
 ) {
 	buttonElement.classList.add('bubble-explode');
 	setTimeout(() => {
+		if (viewId === 'view-game' && !isPlaying) return; // Sans ca, bug quand on clique sur solo, le mode rejouer peut apparaitre 1 sec
 		navigateTo(viewId);
 		buttonElement.classList.remove('bubble-explode');
 		if (callback) callback();
@@ -90,7 +91,18 @@ let isPlaying = false;
 
 document.getElementById('btn-solo')?.addEventListener('click', e => {
 	isPlaying = true;
+	socket.emit('restartGame');
 	animateAndNavigate(e.currentTarget as HTMLElement, 'view-game', initGame);
+});
+
+document.getElementById('btn-replay')?.addEventListener('click', e => {
+    isPlaying = true;
+    socket.emit('restartGame');
+    animateAndNavigate(e.currentTarget as HTMLElement, 'view-game');
+});
+
+document.getElementById('btn-menu-from-game')?.addEventListener('click', e => {
+    animateAndNavigate(e.currentTarget as HTMLElement, 'view-accueil');
 });
 
 // let image: HTMLImageElement;
@@ -117,7 +129,15 @@ function resampleCanvas() {
 let entities: Entity[] = new Array<Entity>();
 
 socket.on('sendEntitiesPositions', serverEntites => {
-	entities = serverEntites;
+    entities = serverEntites;
+
+    if (isPlaying && socket.id) {
+        const amIAlive = entities.some(e => e.id === socket.id);
+        if (!amIAlive) {
+            isPlaying = false; 
+            navigateTo('view-game-over'); 
+        }
+    }
 });
 
 socket.on('startRendering', () => {

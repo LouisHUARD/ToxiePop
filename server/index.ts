@@ -37,10 +37,15 @@ io.on('connection', socket => {
 	console.log(`Nouvelle connexion du client ${socket.id}`);
 
 	//Envoie de l'historique à celui qui se connecte
-	let player = new Player('test', 50, 50, 100, 100);
-	gameLoop.addPlayer(player);
+	let player: Player | null = null;
 	io.emit('sendEntitiesPositions', gameLoop.entities);
 	socket.emit('startRendering');
+
+	socket.on('restartGame', () => {
+		gameLoop.resetGame();
+        player = new Player(socket.id, 50, 50, 100, 100);
+        gameLoop.addPlayer(player);
+    });
 
 	socket.on('playerShoots', () => {
         gameLoop.playerShoot();
@@ -58,7 +63,7 @@ io.on('connection', socket => {
 		console.log(`Déconnexion du client ${socket.id}`);
 
 		// SANS CA, si on fait f5, le perso d'avant n'est pas supprimé, donc on le supp de la liste
-		gameLoop.removePlayer();
+		gameLoop.resetGame();
 		io.emit('sendEntitiesPositions', gameLoop.entities);
 	});
 });
