@@ -141,9 +141,13 @@ function render() {
 }
 
 function renderEntity(entity: Entity) {
+	let img=image;
+	if(entity.patern!==undefined){
+		img=AssetManager.getImage("enemy");
+	}
 	const topLeftX = entity.x - entity.width / 2;
 	const topLeftY = entity.y - entity.height / 2;
-	context.drawImage(image, topLeftX, topLeftY, entity.width, entity.height);
+	context.drawImage(img, topLeftX, topLeftY, entity.width, entity.height);
 }
 
 function initGame() {
@@ -151,3 +155,4 @@ function initGame() {
 	canvasResizeObserver.observe(canvas);
 	requestAnimationFrame(render);
 }
+

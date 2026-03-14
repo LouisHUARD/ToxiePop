@@ -62,6 +62,18 @@ io.on('connection', socket => {
 	});
 });
 
+//fait apparaitre les monstre tous les 4s
+setInterval(() => {
+	gameLoop.spawnMonster();
+}, 4000);
+
+//fait avancer et enviue les nouvelles positions 60 fois/s
+setInterval(() => {
+	gameLoop.update();//fait avancer
+	io.emit('sendEntitiesPositions', gameLoop.entities); //envoie les nouvelles positions
+}, 1000 / 60);
+
+
 let port = env.PORT;
 if (port == undefined || port?.length == 0) {
 	port = '8080';
