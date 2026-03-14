@@ -1,5 +1,5 @@
 import type { Socket } from 'socket.io-client';
-
+import { navigateTo } from './router.ts';
 import { io } from 'socket.io-client';
 import type {
 	ClientToServerEvents,
@@ -12,7 +12,89 @@ import { KeyMovementManager } from './MovementManager/KeyMovementManager.ts';
 import { MouseMovementManager } from './MovementManager/MouseMovementManager.ts';
 
 let image: HTMLImageElement;
-AssetManager.loadAll().then(() => (image = AssetManager.getImage('perso0')));
+
+AssetManager.loadAll();
+
+let globalPseudo = 'JOUEUR 1';
+let globalCharIndex = 0;
+const characters = [
+	'/image/perso1.png',
+	'/image/perso2.png',
+	'/image/perso3.png',
+];
+const charDisplayLogin = document.getElementById(
+	'character-display-login'
+) as HTMLImageElement;
+const charDisplayProfil = document.getElementById(
+	'character-display-profil'
+) as HTMLImageElement;
+const inputPseudo = document.getElementById('pseudo-input') as HTMLInputElement;
+const profilPseudoInput = document.getElementById(
+	'profil-pseudo-input'
+) as HTMLInputElement;
+
+function updateCharImage() {
+	if (charDisplayLogin) charDisplayLogin.src = characters[globalCharIndex];
+	if (charDisplayProfil) charDisplayProfil.src = characters[globalCharIndex];
+}
+
+document.getElementById('btn-next-login')?.addEventListener('click', () => {
+	globalCharIndex = (globalCharIndex + 1) % characters.length;
+	updateCharImage();
+});
+document.getElementById('btn-prev-login')?.addEventListener('click', () => {
+	globalCharIndex =
+		(globalCharIndex - 1 + characters.length) % characters.length;
+	updateCharImage();
+});
+document.getElementById('btn-next-profil')?.addEventListener('click', () => {
+	globalCharIndex = (globalCharIndex + 1) % characters.length;
+	updateCharImage();
+});
+document.getElementById('btn-prev-profil')?.addEventListener('click', () => {
+	globalCharIndex =
+		(globalCharIndex - 1 + characters.length) % characters.length;
+	updateCharImage();
+});
+
+function animateAndNavigate(
+	buttonElement: HTMLElement,
+	viewId: string,
+	callback: Function | null = null
+) {
+	buttonElement.classList.add('bubble-explode');
+	setTimeout(() => {
+		navigateTo(viewId);
+		buttonElement.classList.remove('bubble-explode');
+		if (callback) callback();
+	}, 300);
+}
+
+document.getElementById('btn-continue')?.addEventListener('click', e => {
+	if (inputPseudo.value.trim() !== '') globalPseudo = inputPseudo.value;
+	animateAndNavigate(e.currentTarget as HTMLElement, 'view-accueil');
+});
+
+document.getElementById('btn-profil')?.addEventListener('click', e => {
+	profilPseudoInput.value = globalPseudo;
+	animateAndNavigate(e.currentTarget as HTMLElement, 'view-profil');
+});
+
+document.getElementById('btn-profile-menu')?.addEventListener('click', e => {
+	if (profilPseudoInput.value.trim() !== '')
+		globalPseudo = profilPseudoInput.value;
+	animateAndNavigate(e.currentTarget as HTMLElement, 'view-accueil');
+});
+
+let isPlaying = false;
+
+document.getElementById('btn-solo')?.addEventListener('click', e => {
+	isPlaying = true;
+	animateAndNavigate(e.currentTarget as HTMLElement, 'view-game', initGame);
+});
+
+// let image: HTMLImageElement;
+// AssetManager.loadAll().then(() => (image = AssetManager.getImage('perso0')));
 
 let mmm = new MouseMovementManager(window);
 let kmm = new KeyMovementManager(window);
@@ -26,9 +108,6 @@ const socket: Socket<ServerToClientEvents, ClientToServerEvents> = io(
 
 const canvas = document.querySelector<HTMLCanvasElement>('.gameCanvas')!,
 	context = canvas.getContext('2d')!;
-
-const canvasResizeObserver = new ResizeObserver(() => resampleCanvas());
-canvasResizeObserver.observe(canvas);
 
 function resampleCanvas() {
 	canvas.width = canvas.clientWidth;
@@ -54,7 +133,7 @@ setInterval(moveMonster, 1000 / 60);
 
 function render() {
 	context.clearRect(0, 0, canvas.width, canvas.height);
-
+	image = AssetManager.getImage(`perso${globalCharIndex}`);
 	entities.forEach(entity => {
 		renderEntity(entity);
 	});
@@ -65,4 +144,10 @@ function renderEntity(entity: Entity) {
 	const topLeftX = entity.x - entity.width / 2;
 	const topLeftY = entity.y - entity.height / 2;
 	context.drawImage(image, topLeftX, topLeftY, entity.width, entity.height);
+}
+
+function initGame() {
+	const canvasResizeObserver = new ResizeObserver(() => resampleCanvas());
+	canvasResizeObserver.observe(canvas);
+	requestAnimationFrame(render);
 }

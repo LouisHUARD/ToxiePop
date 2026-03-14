@@ -1,6 +1,7 @@
 //import process from 'node:process';
 import http from 'http';
 import { env } from 'node:process';
+import 'dotenv/config'; // sert à avoir les variables d'environnement hors du mode debug
 import { Server as IOServer } from 'socket.io';
 import { Vector2D } from '../common/fr/univlille/jsae/Vector2D.ts';
 
@@ -51,12 +52,18 @@ io.on('connection', socket => {
 
 	socket.on('disconnect', () => {
 		console.log(`Déconnexion du client ${socket.id}`);
+
+		// SANS CA, si on fait f5, le perso d'avant n'est pas supprimé, donc on le supp de la liste
+		const index = gameLoop.entities.indexOf(player);
+		if (index !== -1) {
+			gameLoop.entities.splice(index, 1);
+		}
+		io.emit('sendEntitiesPositions', gameLoop.entities);
 	});
 });
 
 let port = env.PORT;
 if (port == undefined || port?.length == 0) {
-	console.log('salut');
 	port = '8080';
 }
 httpServer.listen(port, () => {

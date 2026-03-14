@@ -14,9 +14,9 @@
 			"skipFiles": [
 				"<node_internals>/**"
 			],
-			// "env":{
-			// 	"PORT": "8080"
-			// },
+			"env":{
+			"PORT": "8080"
+			},
 			"envFile": "${workspaceFolder}/.env"
 		},
 		{
