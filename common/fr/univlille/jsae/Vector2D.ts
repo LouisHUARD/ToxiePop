@@ -25,6 +25,6 @@ export class Vector2D {
 	}
 
 	isNull() {
-		return this.x == 0 && this.y == 0;
+		return (this.x == 0 && this.y == 0);
 	}
 }

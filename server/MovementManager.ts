@@ -8,9 +8,11 @@ export class MovementManager {
 		this.MAXSPEED = MAXSPEED;
 	}
 
-	verifyMovement(entity: Entity, moveRequest: Vector2D): boolean {
+	attemptMovement(entity: Entity, moveRequest: Vector2D): boolean {
 		//Vecteur nul => Pas de calcul à faire
-		if (moveRequest.isNull()) return false;
+		if (moveRequest==null||moveRequest.isNull()){
+			return false;
+		}
 		//Vecteur fait sortir de l'écran => On réduit à un vecteur
 		const norm = moveRequest.normalize();
         if (norm) {

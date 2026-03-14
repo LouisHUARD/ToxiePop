@@ -5,15 +5,17 @@ import { env } from 'node:process';
 
 export class GameLoop {
 	entities: Array<Entity>;
-	player: Player;
+	playerList: Array<Player>;
 	mm: MovementManager;
 
 	constructor() {
 		this.entities = new Array<Entity>();
+		this.playerList = new Array<Player>();
 		this.mm = new MovementManager(parseInt(env.MAXSPEED!));
+	}
 
-		const player = new Player(10, 10, 10, 10);
-		this.player = player;
+	addPlayer(player: Player) {
+		this.playerList.push(player);
 		this.entities.push(player);
 	}
 }

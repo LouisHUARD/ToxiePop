@@ -1,12 +1,12 @@
 import type { Entity } from './Entity.ts';
-import type { Vector2D } from './Vector2D.ts';
 
 export interface ServerToClientEvents {
 	sendEntitiesPositions: (entities: Entity[]) => void;
+	startRendering: () => void;
 }
 
 export interface ClientToServerEvents {
-	playerRequestsMove: (moveRequest: Vector2D) => void;
+	playerRequestsMove: (x: number, y:number) => void;
 }
 
 export interface InterServerEvents {

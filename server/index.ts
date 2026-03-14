@@ -1,4 +1,4 @@
-import process from 'node:process';
+//import process from 'node:process';
 import http from 'http';
 import { env } from 'node:process';
 import { Server as IOServer } from 'socket.io';
@@ -11,9 +11,9 @@ import type {
 	SocketData,
 } from '../common/fr/univlille/jsae/EventTypes.ts';
 import { GameLoop } from './GameLoop.ts';
+import { Player } from '../common/fr/univlille/jsae/Player.ts';
 
 const gameLoop = new GameLoop();
-const player = gameLoop.player;
 const mm = gameLoop.mm;
 
 const httpServer = http.createServer((_req, res) => {
@@ -36,10 +36,16 @@ io.on('connection', socket => {
 	console.log(`Nouvelle connexion du client ${socket.id}`);
 
 	//Envoie de l'historique à celui qui se connecte
-	socket.emit('sendEntitiesPositions', gameLoop.entities);
+	let player=new Player("test",5,5,2,2)
+	gameLoop.addPlayer(player);
+	io.emit('sendEntitiesPositions', gameLoop.entities);
+	socket.emit('startRendering');
 
-	socket.on('playerRequestsMove', (moveRequest: Vector2D) => {
-		mm.verifyMovement(player, moveRequest);
+	socket.on('playerRequestsMove', (vx: number, vy:number) => {
+		console.log(`(${vx},${vy}) pour ${socket.id}`);
+
+		mm.attemptMovement(player, new Vector2D(vx,vy));
+
 		io.emit('sendEntitiesPositions', gameLoop.entities);
 	});
 
