@@ -23,6 +23,11 @@ export class GameLoop {
 		this.entities.push(player);
 	}
 
+	removePlayer() {
+		this.monsterList = [];
+		this.entities = [];
+    }
+
 	spawnMonster() {
         const monstre = new Monster(800, 50 + Math.random() * 300, 50, 50);
         this.monsterList.push(monstre);
