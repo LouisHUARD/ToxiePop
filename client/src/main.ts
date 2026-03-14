@@ -145,10 +145,27 @@ function renderEntity(entity: Entity) {
 	if(entity.patern!==undefined){
 		img=AssetManager.getImage("enemy");
 	}
+
+	else if(entity.velocity!==undefined){
+        context.fillStyle = "purple";
+        context.fillRect(entity.x, entity.y, entity.width, entity.height);
+        return;
+	}
+
 	const topLeftX = entity.x - entity.width / 2;
 	const topLeftY = entity.y - entity.height / 2;
 	context.drawImage(img, topLeftX, topLeftY, entity.width, entity.height);
 }
+
+
+window.addEventListener('keydown', (event) => {
+    if (!isPlaying || event.repeat) return; //le event.repeat empeche de tirer un laser en restant appuyé sur espace
+
+    if (event.key === ' ') {
+        event.preventDefault(); 
+        socket.emit('playerShoots'); 
+    }
+});
 
 function initGame() {
 	const canvasResizeObserver = new ResizeObserver(() => resampleCanvas());

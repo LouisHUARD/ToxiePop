@@ -42,6 +42,10 @@ io.on('connection', socket => {
 	io.emit('sendEntitiesPositions', gameLoop.entities);
 	socket.emit('startRendering');
 
+	socket.on('playerShoots', () => {
+        gameLoop.playerShoot();
+    });
+
 	socket.on('playerRequestsMove', (vx: number, vy: number) => {
 		// console.log(`(${vx},${vy}) pour ${socket.id}`);
 
