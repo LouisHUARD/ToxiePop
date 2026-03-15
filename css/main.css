@@ -116,3 +116,14 @@ canvas{
     background-color: white;
     border: 3px dashed #777;
 }
+
+.info-game {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    font-size: 1.8rem;
+    color: white;
+    -webkit-text-stroke: 1.5px black;
+    text-shadow: 0px 3px 0px black;
+    z-index: 50;
+}

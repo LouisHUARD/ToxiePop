@@ -5,6 +5,7 @@ import { env } from 'node:process';
 import { Monster } from '../common/fr/univlille/jsae/Monster.ts';
 import{ Bullet } from '../common/fr/univlille/jsae/Bullet.ts';
 import{ Vector2D } from '../common/fr/univlille/jsae/Vector2D.ts';
+import { Bonus } from '../common/fr/univlille/jsae/Bonus.ts';
 
 export class GameLoop {
 	entities: Array<Entity>;
@@ -12,14 +13,14 @@ export class GameLoop {
 	monsterList: Array<Monster>;
 	mm: MovementManager;
 	bulletList: Array<Bullet>;
-
+    bonusList: Array<Bonus>;
 
 	constructor() {
 		this.entities = new Array<Entity>();
 		this.playerList = new Array<Player>();
 		this.monsterList = new Array<Monster>();
 		this.bulletList = new Array<Bullet>();
-
+        this.bonusList = new Array<Bonus>();
 		this.mm = new MovementManager(parseInt(env.MAXSPEED!));
 	}
 
@@ -33,6 +34,7 @@ export class GameLoop {
         this.monsterList = [];
         this.bulletList = [];
         this.entities = [];
+        this.bonusList = [];
     }
 
 	spawnMonster() {
@@ -80,9 +82,12 @@ export class GameLoop {
                 const p = this.playerList[pIndex];
 
                 if (this.checkCollision(p, m)) {
-                    this.playerList.splice(pIndex, 1);
-                    this.removeEntityFromGlobals(p);
+                    p.hp -= 1;
                     monsterDied = true;
+                    if (p.hp <= 0) { // on meurt seulement si on a 0 hp
+                        this.playerList.splice(pIndex, 1);
+                        this.removeEntityFromGlobals(p);
+                    }
                     break;
                 }
             }
@@ -108,6 +113,17 @@ export class GameLoop {
                     this.monsterList.splice(j, 1);
                     this.removeEntityFromGlobals(m);
                     bulletHit = true;
+
+                    const tireur = this.playerList.find(p => p.id === b.ownerId); // on cherche l'origine du tireur pour mettre des points au bon joueur pour le multi
+                    if (tireur) {
+                        tireur.score += 10; // +10 de score pour l'instant car on a que 1 monstre
+                    }
+                    
+                    if (Math.random() < 0.2) { // 20% de change de spawn en tuant un monstre
+                        const bonus = new Bonus(m.x, m.y, 'heart');
+                        this.bonusList.push(bonus);
+                        this.entities.push(bonus);
+                    }
                     break;
                 }
             }
@@ -119,8 +135,32 @@ export class GameLoop {
         }
     }
 
+    updateBonuses() {
+        for (let i = this.bonusList.length - 1; i >= 0; i--) {
+            const bonus = this.bonusList[i];
+            
+            bonus.x -= bonus.speedX; // on bouge le bonus vers la gauche
+
+            let collected = false;
+
+            for (let p of this.playerList) { // pour tous les joueurs dans la liste pour l'instant on en a que 1 parce que ya que solo mais pour plus tard c'est mieux
+                if (this.checkCollision(p, bonus)) {
+                    p.hp += 1;
+                    collected = true;
+                    break;
+                }
+            }
+
+            if (collected || bonus.x < -50) { // on supp le bonus de la map
+                this.bonusList.splice(i, 1);
+                this.removeEntityFromGlobals(bonus);
+            }
+        }
+    }
+
 	update() {
         this.updateMonsters();
         this.updateBullets();
+        this.updateBonuses();
     }
 }

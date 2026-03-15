@@ -9,7 +9,7 @@ export class Player extends Entity {
     constructor(id: string, x: number, y: number, width: number, height: number) {
         super(x, y, width, height);
         this.id = id;
-        this.hp = 4;
+        this.hp = 1;
         this.score = 0;
         this.doubleShotUntil = 0;
     }

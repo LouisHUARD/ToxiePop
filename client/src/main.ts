@@ -10,6 +10,7 @@ import { AssetManager } from './AssetManager.ts';
 import type { MovementManager } from './MovementManager/MovementManager.ts';
 import { KeyMovementManager } from './MovementManager/KeyMovementManager.ts';
 import { MouseMovementManager } from './MovementManager/MouseMovementManager.ts';
+import type { Player } from '../../common/fr/univlille/jsae/Player.ts';
 
 let image: HTMLImageElement;
 
@@ -88,15 +89,18 @@ document.getElementById('btn-profile-menu')?.addEventListener('click', e => {
 });
 
 let isPlaying = false;
+let hasSpawned = false; // le hasSpawned est la car j'avais un soucis pour l'affichage du gameOver
 
 document.getElementById('btn-solo')?.addEventListener('click', e => {
 	isPlaying = true;
+	let hasSpawned = false;
 	socket.emit('restartGame');
 	animateAndNavigate(e.currentTarget as HTMLElement, 'view-game', initGame);
 });
 
 document.getElementById('btn-replay')?.addEventListener('click', e => {
     isPlaying = true;
+	let hasSpawned = false;
     socket.emit('restartGame');
     animateAndNavigate(e.currentTarget as HTMLElement, 'view-game');
 });
@@ -127,14 +131,27 @@ function resampleCanvas() {
 }
 
 let entities: Entity[] = new Array<Entity>();
+let currentScore = 0;
+let hp = 1;
 
 socket.on('sendEntitiesPositions', serverEntites => {
     entities = serverEntites;
 
     if (isPlaying && socket.id) {
-        const amIAlive = entities.some(e => e.id === socket.id);
-        if (!amIAlive) {
+		const myPlayer = entities.find(e => e.id === socket.id) as Player; // on prend le player dans la liste des entité en cherchant le bon id pour avoir son score
+
+		if (myPlayer) {
+			currentScore = myPlayer.score;
+			hp = myPlayer.hp;
+            hasSpawned = true; 
+            const scoreHTML = document.getElementById('game-over-score'); // met à jour le score dans game over en caché
+            if (scoreHTML && myPlayer.score !== undefined) {
+                scoreHTML.innerText = `SCORE : ${currentScore}`;
+            }
+            
+        } else if (hasSpawned) {
             isPlaying = false; 
+            hasSpawned = false;
             navigateTo('view-game-over'); 
         }
     }
@@ -150,6 +167,7 @@ function moveMonster() {
 }
 
 setInterval(moveMonster, 1000 / 60);
+const infoGame = document.getElementById('info-game');
 
 function render() {
 	context.clearRect(0, 0, canvas.width, canvas.height);
@@ -157,6 +175,11 @@ function render() {
 	entities.forEach(entity => {
 		renderEntity(entity);
 	});
+	if (isPlaying) {
+		if(infoGame){
+        	infoGame.innerText = `${globalPseudo} | Score: ${currentScore} | Vies: ${hp}`;
+		}
+    }
 	requestAnimationFrame(render);
 }
 
@@ -171,6 +194,9 @@ function renderEntity(entity: Entity) {
         context.fillRect(entity.x, entity.y, entity.width, entity.height);
         return;
 	}
+	else if (entity.type === 'heart') {
+        img=AssetManager.getImage("heart");
+    }
 
 	const topLeftX = entity.x - entity.width / 2;
 	const topLeftY = entity.y - entity.height / 2;
