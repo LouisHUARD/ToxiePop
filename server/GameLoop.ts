@@ -3,17 +3,24 @@ import { Player } from '../common/fr/univlille/jsae/Player.ts';
 import { MovementManager } from './MovementCalculator.ts';
 import { env } from 'node:process';
 import { Monster } from '../common/fr/univlille/jsae/Monster.ts';
+import { Bullet } from '../common/fr/univlille/jsae/Bullet.ts';
+import { Vector2D } from '../common/fr/univlille/jsae/Vector2D.ts';
+import { Bonus } from '../common/fr/univlille/jsae/Bonus.ts';
 
 export class GameLoop {
 	entities: Array<Entity>;
 	playerList: Array<Player>;
 	monsterList: Array<Monster>;
 	mm: MovementManager;
+	bulletList: Array<Bullet>;
+	bonusList: Array<Bonus>;
 
 	constructor() {
 		this.entities = new Array<Entity>();
 		this.playerList = new Array<Player>();
 		this.monsterList = new Array<Monster>();
+		this.bulletList = new Array<Bullet>();
+		this.bonusList = new Array<Bonus>();
 		this.mm = new MovementManager(parseInt(env.MAXSPEED!));
 	}
 
@@ -26,6 +33,13 @@ export class GameLoop {
 		this.monsterList = [];
 		this.entities = [];
 	}
+	resetGame() {
+		this.playerList = [];
+		this.monsterList = [];
+		this.bulletList = [];
+		this.entities = [];
+		this.bonusList = [];
+	}
 
 	spawnMonster() {
 		const monstre = new Monster(800, 50 + Math.random() * 300, 50, 50);
@@ -33,12 +47,133 @@ export class GameLoop {
 		this.entities.push(monstre);
 	}
 
-	update() {
-		this.monsterList.forEach(m => {
-			if (m.x > 300) {
-				m.x -= m.speedX;
+	playerShoot() {
+		if (this.playerList.length === 0) return;
+		const player = this.playerList[0]; // On prend Toxie
+
+		const bullet = new Bullet(
+			player.x + 30,
+			player.y,
+			new Vector2D(7, 0),
+			player.id
+		);
+
+		this.bulletList.push(bullet);
+		this.entities.push(bullet);
+	}
+
+	checkCollision(entity1: Entity, entity2: Entity): boolean {
+		return (
+			entity1.x < entity2.x + entity2.width &&
+			entity1.x + entity1.width > entity2.x &&
+			entity1.y < entity2.y + entity2.height &&
+			entity1.y + entity1.height > entity2.y
+		);
+	}
+
+	removeEntityFromGlobals(entity: Entity) {
+		const index = this.entities.indexOf(entity);
+		if (index !== -1) {
+			this.entities.splice(index, 1);
+		}
+	}
+
+	updateMonsters() {
+		for (let j = this.monsterList.length - 1; j >= 0; j--) {
+			const m = this.monsterList[j];
+
+			if (m.x > 300) m.x -= m.speedX;
+			m.y += Math.sin(Date.now() / 300 + m.patern) * 2;
+
+			let monsterDied = false;
+
+			for (let pIndex = this.playerList.length - 1; pIndex >= 0; pIndex--) {
+				const p = this.playerList[pIndex];
+
+				if (this.checkCollision(p, m)) {
+					p.hp -= 1;
+					monsterDied = true;
+					if (p.hp <= 0) {
+						// on meurt seulement si on a 0 hp
+						this.playerList.splice(pIndex, 1);
+						this.removeEntityFromGlobals(p);
+					}
+					break;
+				}
 			}
-			m.y += Math.sin(Date.now() / 300 + m.patern) * 2; //mouvement
-		});
+
+			if (monsterDied) {
+				this.monsterList.splice(j, 1);
+				this.removeEntityFromGlobals(m);
+			}
+		}
+	}
+
+	updateBullets() {
+		for (let i = this.bulletList.length - 1; i >= 0; i--) {
+			const b = this.bulletList[i];
+			b.x += b.velocity.x;
+
+			let bulletHit = false;
+
+			for (let j = this.monsterList.length - 1; j >= 0; j--) {
+				const m = this.monsterList[j];
+
+				if (this.checkCollision(b, m)) {
+					this.monsterList.splice(j, 1);
+					this.removeEntityFromGlobals(m);
+					bulletHit = true;
+
+					const tireur = this.playerList.find(p => p.id === b.ownerId); // on cherche l'origine du tireur pour mettre des points au bon joueur pour le multi
+					if (tireur) {
+						tireur.score += 10; // +10 de score pour l'instant car on a que 1 monstre
+					}
+
+					if (Math.random() < 0.2) {
+						// 20% de change de spawn en tuant un monstre
+						const bonus = new Bonus(m.x, m.y, 'heart');
+						this.bonusList.push(bonus);
+						this.entities.push(bonus);
+					}
+					break;
+				}
+			}
+
+			if (bulletHit || b.x > 1000) {
+				this.bulletList.splice(i, 1);
+				this.removeEntityFromGlobals(b);
+			}
+		}
+	}
+
+	updateBonuses() {
+		for (let i = this.bonusList.length - 1; i >= 0; i--) {
+			const bonus = this.bonusList[i];
+
+			bonus.x -= bonus.speedX; // on bouge le bonus vers la gauche
+
+			let collected = false;
+
+			for (let p of this.playerList) {
+				// pour tous les joueurs dans la liste pour l'instant on en a que 1 parce que ya que solo mais pour plus tard c'est mieux
+				if (this.checkCollision(p, bonus)) {
+					p.hp += 1;
+					collected = true;
+					break;
+				}
+			}
+
+			if (collected || bonus.x < -50) {
+				// on supp le bonus de la map
+				this.bonusList.splice(i, 1);
+				this.removeEntityFromGlobals(bonus);
+			}
+		}
+	}
+
+	update() {
+		this.updateMonsters();
+		this.updateBullets();
+		this.updateBonuses();
 	}
 }

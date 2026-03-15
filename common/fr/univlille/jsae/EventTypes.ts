@@ -10,6 +10,8 @@ export interface ServerToClientEvents {
 
 export interface ClientToServerEvents {
 	playerRequestsMove: (move: Movement) => void;
+	playerShoots: () => void;
+	restartGame: () => void;
 }
 
 export interface InterServerEvents {

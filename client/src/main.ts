@@ -66,6 +66,7 @@ function animateAndNavigate(
 ) {
 	buttonElement.classList.add('bubble-explode');
 	setTimeout(() => {
+		if (viewId === 'view-game' && !isPlaying) return; // Sans ca, bug quand on clique sur solo, le mode rejouer peut apparaitre 1 sec
 		navigateTo(viewId);
 		buttonElement.classList.remove('bubble-explode');
 		if (callback) callback();
@@ -89,10 +90,24 @@ document.getElementById('btn-profile-menu')?.addEventListener('click', e => {
 });
 
 let isPlaying = false;
+let hasSpawned = false; // le hasSpawned est la car j'avais un soucis pour l'affichage du gameOver
 
 document.getElementById('btn-solo')?.addEventListener('click', e => {
 	isPlaying = true;
+	let hasSpawned = false;
+	socket.emit('restartGame');
 	animateAndNavigate(e.currentTarget as HTMLElement, 'view-game', initGame);
+});
+
+document.getElementById('btn-replay')?.addEventListener('click', e => {
+	isPlaying = true;
+	let hasSpawned = false;
+	socket.emit('restartGame');
+	animateAndNavigate(e.currentTarget as HTMLElement, 'view-game');
+});
+
+document.getElementById('btn-menu-from-game')?.addEventListener('click', e => {
+	animateAndNavigate(e.currentTarget as HTMLElement, 'view-accueil');
 });
 
 // let image: HTMLImageElement;
@@ -116,9 +131,32 @@ let movementManager: MovementManager;
 
 let entities: Entity[] = new Array<Entity>();
 let player: Player;
+let currentScore = 0;
+let hp = 1;
 
 socket.on('sendEntitiesPositions', serverEntites => {
 	entities = serverEntites;
+
+	if (isPlaying && socket.id) {
+		const myPlayer = entities.find(e => e.id === socket.id) as Player; // on prend le player dans la liste des entité en cherchant le bon id pour avoir son score
+
+		if (myPlayer) {
+			currentScore = myPlayer.score;
+			hp = myPlayer.hp;
+			hasSpawned = true;
+			const scoreHTML = document.getElementById('game-over-score'); // met à jour le score dans game over en caché
+			if (scoreHTML && myPlayer.score !== undefined) {
+				scoreHTML.innerText = `SCORE : ${currentScore}`;
+			}
+		} else if (hasSpawned) {
+			isPlaying = false;
+			hasSpawned = false;
+			navigateTo('view-game-over');
+		}
+	}
+});
+socket.on('sendPlayerPosition', serverPlayer => {
+	player = serverPlayer;
 });
 
 socket.on('sendPlayerPosition', serverPlayer => {
@@ -140,6 +178,7 @@ function moveMonster() {
 }
 
 setInterval(moveMonster, 1000 / 60);
+const infoGame = document.getElementById('info-game');
 
 function render() {
 	context.clearRect(0, 0, canvas.width, canvas.height);
@@ -147,18 +186,39 @@ function render() {
 	entities.forEach(entity => {
 		renderEntity(entity);
 	});
+	if (isPlaying) {
+		if (infoGame) {
+			infoGame.innerText = `${globalPseudo} | Score: ${currentScore} | Vies: ${hp}`;
+		}
+	}
 	requestAnimationFrame(render);
 }
 
 function renderEntity(entity: Entity) {
 	let img = image;
-	// if (entity.patern !== undefined) {
-	// 	img = AssetManager.getImage('enemy');
-	// }
+	if (entity.patern !== undefined) {
+		img = AssetManager.getImage('enemy');
+	} else if (entity.velocity !== undefined) {
+		context.fillStyle = 'purple';
+		context.fillRect(entity.x, entity.y, entity.width, entity.height);
+		return;
+	} else if (entity.type === 'heart') {
+		img = AssetManager.getImage('heart');
+	}
+
 	const topLeftX = entity.x - entity.width / 2;
 	const topLeftY = entity.y - entity.height / 2;
 	context.drawImage(img, topLeftX, topLeftY, entity.width, entity.height);
 }
+
+window.addEventListener('keydown', event => {
+	if (!isPlaying || event.repeat) return; //le event.repeat empeche de tirer un laser en restant appuyé sur espace
+
+	if (event.key === ' ') {
+		event.preventDefault();
+		socket.emit('playerShoots');
+	}
+});
 
 function initGame() {
 	const canvasResizeObserver = new ResizeObserver(() => resampleCanvas());
