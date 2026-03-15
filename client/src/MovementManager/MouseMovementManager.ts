@@ -1,27 +1,37 @@
+import { Movement } from '../../../common/fr/univlille/jsae/Movement.ts';
 import { Vector2D } from '../../../common/fr/univlille/jsae/Vector2D.ts';
 import type { MovementManager } from './MovementManager.ts';
 
-export class MouseMovementManager implements MovementManager {
-	pointer_x: number = 0;
-	pointer_y: number = 0;
+//https://stackoverflow.com/questions/75214983/why-is-my-drawing-canvas-offset-within-the-page
 
-	constructor(window: Window) {
-		window.addEventListener('mousedown', (event:MouseEvent) => {
-			if ((event.target as HTMLElement).tagName === 'INPUT') return;
-			this.handleMouseMoveOnCanvas(event)
+export class MouseMovementManager implements MovementManager {
+	target: Vector2D | null;
+	limites: DOMRect;
+
+	constructor(canvas: HTMLCanvasElement) {
+		this.target = null;
+		this.limites = canvas.getBoundingClientRect();
+		canvas.addEventListener('mousemove', (event: MouseEvent) => {
+			// if ((event.target as HTMLElement).tagName === 'INPUT') return;
+			this.handleMouseMoveOnCanvas(event);
 		});
 	}
 
 	handleMouseMoveOnCanvas(event: MouseEvent) {
-		if (document.activeElement?.tagName === 'INPUT') return;
+		// if (document.activeElement?.tagName === 'INPUT') return;
 		event.preventDefault();
-		this.pointer_x = event.clientX;
-		this.pointer_y = event.clientY;
-		console.log(this.pointer_x);
-		console.log(this.pointer_y);
+
+		const target_x = event.clientX - this.limites.left;
+		const target_y = event.clientY - this.limites.top;
+		this.target = new Vector2D(target_x, target_y);
 	}
 
-	getDirection() {
-		return new Vector2D(this.pointer_x, this.pointer_y);
+	getMoveRequest(position: Vector2D): Movement {
+		if (this.target == null) {
+			return new Movement(new Vector2D(0, 0));
+		}
+		const direction = this.target.substract(position);
+		console.log(direction);
+		return new Movement(direction);
 	}
 }

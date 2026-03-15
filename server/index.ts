@@ -13,6 +13,7 @@ import type {
 } from '../common/fr/univlille/jsae/EventTypes.ts';
 import { GameLoop } from './GameLoop.ts';
 import { Player } from '../common/fr/univlille/jsae/Player.ts';
+import { Movement } from '../common/fr/univlille/jsae/Movement.ts';
 
 const gameLoop = new GameLoop();
 const mm = gameLoop.mm;
@@ -39,14 +40,19 @@ io.on('connection', socket => {
 	//Envoie de l'historique à celui qui se connecte
 	let player = new Player('test', 50, 50, 100, 100);
 	gameLoop.addPlayer(player);
-	io.emit('sendEntitiesPositions', gameLoop.entities);
+
+	io.emit('sendEntitiesPositions', gameLoop.entities, player);
+	io.emit('sendPlayerPosition', player);
+
 	socket.emit('startRendering');
 
-	socket.on('playerRequestsMove', (vx: number, vy: number) => {
-		// console.log(`(${vx},${vy}) pour ${socket.id}`);
+	socket.on('playerRequestsMove', (move: Movement) => {
+		//Sinon, pas accès aux méthodes
+		const direction = new Vector2D(move.direction.x, move.direction.y);
+		const sentMove = new Movement(direction);
 
-		mm.attemptMovement(player, new Vector2D(vx, vy));
-
+		mm.attemptMovement(player, sentMove);
+		io.emit('sendPlayerPosition', player);
 		io.emit('sendEntitiesPositions', gameLoop.entities);
 	});
 
@@ -66,10 +72,9 @@ setInterval(() => {
 
 //fait avancer et enviue les nouvelles positions 60 fois/s
 setInterval(() => {
-	gameLoop.update();//fait avancer
+	gameLoop.update(); //fait avancer
 	io.emit('sendEntitiesPositions', gameLoop.entities); //envoie les nouvelles positions
 }, 1000 / 60);
-
 
 let port = env.PORT;
 if (port == undefined || port?.length == 0) {

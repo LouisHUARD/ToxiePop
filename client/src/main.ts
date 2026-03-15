@@ -10,6 +10,8 @@ import { AssetManager } from './AssetManager.ts';
 import type { MovementManager } from './MovementManager/MovementManager.ts';
 import { KeyMovementManager } from './MovementManager/KeyMovementManager.ts';
 import { MouseMovementManager } from './MovementManager/MouseMovementManager.ts';
+import type { Player } from '../../common/fr/univlille/jsae/Player.ts';
+import { Vector2D } from '../../common/fr/univlille/jsae/Vector2D.ts';
 
 let image: HTMLImageElement;
 
@@ -96,12 +98,6 @@ document.getElementById('btn-solo')?.addEventListener('click', e => {
 // let image: HTMLImageElement;
 // AssetManager.loadAll().then(() => (image = AssetManager.getImage('perso0')));
 
-let mmm = new MouseMovementManager(window);
-let kmm = new KeyMovementManager(window);
-let movementManager: MovementManager;
-
-movementManager = kmm;
-
 const socket: Socket<ServerToClientEvents, ClientToServerEvents> = io(
 	window.location.hostname + ':8080'
 );
@@ -114,19 +110,33 @@ function resampleCanvas() {
 	canvas.height = canvas.clientHeight;
 }
 
+let mmm: MouseMovementManager;
+let kmm: KeyMovementManager;
+let movementManager: MovementManager;
+
 let entities: Entity[] = new Array<Entity>();
+let player: Player;
 
 socket.on('sendEntitiesPositions', serverEntites => {
 	entities = serverEntites;
 });
 
+socket.on('sendPlayerPosition', serverPlayer => {
+	player = serverPlayer;
+});
+
 socket.on('startRendering', () => {
+	mmm = new MouseMovementManager(canvas);
+	kmm = new KeyMovementManager(window);
+	movementManager = kmm;
 	render();
 });
 
 function moveMonster() {
-	let direction = movementManager.getDirection();
-	socket.emit('playerRequestsMove', direction.x, direction.y);
+	if (player != null) {
+		let move = movementManager.getMoveRequest(new Vector2D(player.x, player.y));
+		socket.emit('playerRequestsMove', move);
+	}
 }
 
 setInterval(moveMonster, 1000 / 60);
@@ -141,10 +151,10 @@ function render() {
 }
 
 function renderEntity(entity: Entity) {
-	let img=image;
-	if(entity.patern!==undefined){
-		img=AssetManager.getImage("enemy");
-	}
+	let img = image;
+	// if (entity.patern !== undefined) {
+	// 	img = AssetManager.getImage('enemy');
+	// }
 	const topLeftX = entity.x - entity.width / 2;
 	const topLeftY = entity.y - entity.height / 2;
 	context.drawImage(img, topLeftX, topLeftY, entity.width, entity.height);
@@ -155,4 +165,3 @@ function initGame() {
 	canvasResizeObserver.observe(canvas);
 	requestAnimationFrame(render);
 }
-

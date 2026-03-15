@@ -18,13 +18,20 @@ export class Vector2D {
 
 	normalize() {
 		if (this.r == 0) {
-			return null;
+			return new Vector2D(0, 0);
 		} else {
 			return new Vector2D(this.x / this.r, this.y / this.r);
 		}
 	}
 
 	isNull() {
-		return (this.x == 0 && this.y == 0);
+		return this.x == 0 && this.y == 0;
+	}
+
+	add(vector: Vector2D): Vector2D {
+		return new Vector2D(this.x + vector.x, this.y + vector.y);
+	}
+	substract(vector: Vector2D): Vector2D {
+		return new Vector2D(this.x - vector.x, this.y - vector.y);
 	}
 }

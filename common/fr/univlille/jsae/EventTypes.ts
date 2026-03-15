@@ -1,12 +1,15 @@
 import type { Entity } from './Entity.ts';
+import type { Movement } from './Movement.ts';
+import type { Player } from './Player.ts';
 
 export interface ServerToClientEvents {
 	sendEntitiesPositions: (entities: Entity[]) => void;
+	sendPlayerPosition: (player: Player) => void;
 	startRendering: () => void;
 }
 
 export interface ClientToServerEvents {
-	playerRequestsMove: (x: number, y:number) => void;
+	playerRequestsMove: (move: Movement) => void;
 }
 
 export interface InterServerEvents {
