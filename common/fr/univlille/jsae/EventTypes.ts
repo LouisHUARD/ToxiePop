@@ -1,6 +1,6 @@
 import type { Entity } from './Entity.ts';
-import type { Movement } from './Movement.ts';
 import type { Player } from './Player.ts';
+import type { Vector2D } from './Vector2D.ts';
 
 export interface ServerToClientEvents {
 	sendEntitiesPositions: (entities: Entity[]) => void;
@@ -9,9 +9,10 @@ export interface ServerToClientEvents {
 }
 
 export interface ClientToServerEvents {
-	playerRequestsMove: (move: Movement) => void;
+	playerRequestsMove: (move: Vector2D) => void;
 	playerShoots: () => void;
 	restartGame: () => void;
+	requestJoiningGame: (username: string, sprite: string) => void;
 }
 
 export interface InterServerEvents {

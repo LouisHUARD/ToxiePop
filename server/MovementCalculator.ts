@@ -1,13 +1,7 @@
 import type { Entity } from '../common/fr/univlille/jsae/Entity.ts';
-import type { Movement } from '../common/fr/univlille/jsae/Movement.ts';
+import type { Vector2D } from '../common/fr/univlille/jsae/Vector2D.ts';
 
 export class MovementManager {
-	readonly MAXSPEED: number;
-
-	constructor(MAXSPEED: number) {
-		this.MAXSPEED = MAXSPEED;
-	}
-
 	// attemptMovement(entity: Entity, moveRequest: Movement): boolean {
 	// 	//Vecteur nul => Pas de calcul à faire
 	// 	let direction = moveRequest.direction;
@@ -32,21 +26,44 @@ export class MovementManager {
 	// 	return true;
 	// }
 
-	attemptMovement(entity: Entity, moveRequest: Movement): boolean {
-		//Vecteur nul => Pas de calcul à faire
-		let direction = moveRequest.direction;
-		let speed = this.MAXSPEED;
-		if (direction == null || direction.isNull()) {
+	// attemptMovement(entity: Entity, moveRequest: Movement): boolean {
+	// 	//Vecteur nul => Pas de calcul à faire
+	// 	let direction = moveRequest.direction;
+	// 	let speed = this.MAXSPEED;
+	// 	if (direction == null || direction.isNull()) {
+	// 		return false;
+	// 	}
+	// 	let distanceLeft = direction.r;
+	// 	if (distanceLeft < speed) {
+	// 		speed = distanceLeft;
+	// 	}
+	// 	const norm = direction.normalize();
+
+	// 	entity.x = entity.x + norm.x * speed;
+	// 	entity.y = entity.y + norm.y * speed;
+	// 	return true;
+	// }
+	static attemptMovement(
+		entity: Entity,
+		moveRequest: Vector2D,
+		canvas_width: number,
+		canvas_height: number
+	): boolean {
+		// if (moveRequest.isNull()) {
+		// 	return false;
+		// }
+		const newX = entity.x + moveRequest.x;
+		const newY = entity.y + moveRequest.y;
+		if (newX - entity.width / 2 < 0 || newY - entity.height / 2 < 0) {
+			console.log('Mouvement ferait sortir du bord gauche ou du bord haut');
 			return false;
 		}
-		let distanceLeft = direction.r;
-		if (distanceLeft < speed) {
-			speed = distanceLeft;
+		if (
+			newX + entity.width / 2 > canvas_width ||
+			newY + entity.height / 2 > canvas_height
+		) {
+			return false;
 		}
-		const norm = direction.normalize();
-
-		entity.x = entity.x + norm.x * speed;
-		entity.y = entity.y + norm.y * speed;
 		return true;
 	}
 }

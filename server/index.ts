@@ -1,9 +1,8 @@
 //import process from 'node:process';
 import http from 'http';
 import { env } from 'node:process';
-import 'dotenv/config'; // sert à avoir les variables d'environnement hors du mode debug
+//import 'dotenv/config'; // sert à avoir les variables d'environnement hors du mode debug
 import { Server as IOServer } from 'socket.io';
-import { Vector2D } from '../common/fr/univlille/jsae/Vector2D.ts';
 
 import type {
 	ClientToServerEvents,
@@ -13,10 +12,13 @@ import type {
 } from '../common/fr/univlille/jsae/EventTypes.ts';
 import { GameLoop } from './GameLoop.ts';
 import { Player } from '../common/fr/univlille/jsae/Player.ts';
-import { Movement } from '../common/fr/univlille/jsae/Movement.ts';
+import type { Vector2D } from '../common/fr/univlille/jsae/Vector2D.ts';
+import { MovementManager } from './MovementCalculator.ts';
 
 const gameLoop = new GameLoop();
-const mm = gameLoop.mm;
+
+const canvas_width = 600;
+const canvas_height = 400;
 
 const httpServer = http.createServer((_req, res) => {
 	res.statusCode = 200;
@@ -37,45 +39,51 @@ const io = new IOServer<
 io.on('connection', socket => {
 	console.log(`Nouvelle connexion du client ${socket.id}`);
 
-	//Envoie de l'historique à celui qui se connecte
-	let player: Player | null = null;
+	socket.on('requestJoiningGame', (username, sprite) => {
+		let player = gameLoop.addOnePlayer(username);
+		//io.emit('sendEntitiesPositions', gameLoop.entities);
+		socket.emit('startRendering');
+		socket.emit('sendPlayerPosition', player);
 
-	io.emit('sendEntitiesPositions', gameLoop.entities);
-	io.emit('sendPlayerPosition', player);
+		socket.on('playerRequestsMove', (sentMove: Vector2D) => {
+			if (
+				MovementManager.attemptMovement(
+					player,
+					sentMove,
+					canvas_width,
+					canvas_height
+				)
+			) {
+				player.setVelocity(sentMove);
+				socket.emit('sendPlayerPosition', player);
+			}
+		});
 
-	socket.emit('startRendering');
+		socket.on('playerShoots', () => {
+			gameLoop.playerShoot();
+		});
 
-	socket.on('restartGame', () => {
-		gameLoop.resetGame();
-		player = new Player(socket.id, 50, 50, 100, 100);
-		gameLoop.addPlayer(player);
-	});
-
-	socket.on('playerShoots', () => {
-		gameLoop.playerShoot();
-	});
-
-	socket.on('playerRequestsMove', (vx: number, vy: number) => {
-		// console.log(`(${vx},${vy}) pour ${socket.id}`);
-
-		mm.attemptMovement(player, sentMove);
-		io.emit('sendPlayerPosition', player);
-		io.emit('sendEntitiesPositions', gameLoop.entities);
+		socket.on('restartGame', () => {
+			console.log('Partie relancée');
+			gameLoop.resetGame();
+			player = new Player(socket.id, 50, 50, 100, 100);
+			gameLoop.addPlayer(player);
+			socket.emit('sendPlayerPosition', player);
+		});
 	});
 
 	socket.on('disconnect', () => {
 		console.log(`Déconnexion du client ${socket.id}`);
-
 		// SANS CA, si on fait f5, le perso d'avant n'est pas supprimé, donc on le supp de la liste
 		gameLoop.resetGame();
-		io.emit('sendEntitiesPositions', gameLoop.entities);
+		//io.emit('sendEntitiesPositions', gameLoop.entities);
 	});
 });
 
-//fait apparaitre les monstre tous les 4s
+//fait apparaitre les monstre tous les 10s
 setInterval(() => {
 	gameLoop.spawnMonster();
-}, 4000);
+}, 10000);
 
 //fait avancer et enviue les nouvelles positions 60 fois/s
 setInterval(() => {

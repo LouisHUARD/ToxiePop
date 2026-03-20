@@ -1,7 +1,5 @@
 import { Entity } from '../common/fr/univlille/jsae/Entity.ts';
 import { Player } from '../common/fr/univlille/jsae/Player.ts';
-import { MovementManager } from './MovementCalculator.ts';
-import { env } from 'node:process';
 import { Monster } from '../common/fr/univlille/jsae/Monster.ts';
 import { Bullet } from '../common/fr/univlille/jsae/Bullet.ts';
 import { Vector2D } from '../common/fr/univlille/jsae/Vector2D.ts';
@@ -11,7 +9,6 @@ export class GameLoop {
 	entities: Array<Entity>;
 	playerList: Array<Player>;
 	monsterList: Array<Monster>;
-	mm: MovementManager;
 	bulletList: Array<Bullet>;
 	bonusList: Array<Bonus>;
 
@@ -21,12 +18,18 @@ export class GameLoop {
 		this.monsterList = new Array<Monster>();
 		this.bulletList = new Array<Bullet>();
 		this.bonusList = new Array<Bonus>();
-		this.mm = new MovementManager(parseInt(env.MAXSPEED!));
 	}
 
 	addPlayer(player: Player) {
 		this.playerList.push(player);
 		this.entities.push(player);
+	}
+
+	addOnePlayer(username: string) {
+		const player = new Player(username, 50, 50, 100, 100);
+		this.entities.push(player);
+		this.playerList.push(player);
+		return player;
 	}
 
 	removePlayer() {
@@ -76,6 +79,12 @@ export class GameLoop {
 		if (index !== -1) {
 			this.entities.splice(index, 1);
 		}
+	}
+
+	updatePlayers() {
+		this.playerList.forEach(player => {
+			player.move();
+		});
 	}
 
 	updateMonsters() {
@@ -172,6 +181,7 @@ export class GameLoop {
 	}
 
 	update() {
+		this.updatePlayers();
 		this.updateMonsters();
 		this.updateBullets();
 		this.updateBonuses();

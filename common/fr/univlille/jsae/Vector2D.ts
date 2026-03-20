@@ -34,4 +34,8 @@ export class Vector2D {
 	substract(vector: Vector2D): Vector2D {
 		return new Vector2D(this.x - vector.x, this.y - vector.y);
 	}
+
+	multiplyBy(factor: number) {
+		return new Vector2D(this.x * factor, this.y * factor);
+	}
 }

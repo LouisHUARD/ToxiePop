@@ -35,6 +35,7 @@ const profilPseudoInput = document.getElementById(
 	'profil-pseudo-input'
 ) as HTMLInputElement;
 
+//Regrouper en un objet
 function updateCharImage() {
 	if (charDisplayLogin) charDisplayLogin.src = characters[globalCharIndex];
 	if (charDisplayProfil) charDisplayProfil.src = characters[globalCharIndex];
@@ -58,7 +59,9 @@ document.getElementById('btn-prev-profil')?.addEventListener('click', () => {
 		(globalCharIndex - 1 + characters.length) % characters.length;
 	updateCharImage();
 });
+//
 
+//Regrouper ?
 function animateAndNavigate(
 	buttonElement: HTMLElement,
 	viewId: string,
@@ -95,7 +98,7 @@ let hasSpawned = false; // le hasSpawned est la car j'avais un soucis pour l'aff
 document.getElementById('btn-solo')?.addEventListener('click', e => {
 	isPlaying = true;
 	let hasSpawned = false;
-	socket.emit('restartGame');
+	socket.emit('requestJoiningGame', globalPseudo, '');
 	animateAndNavigate(e.currentTarget as HTMLElement, 'view-game', initGame);
 });
 
@@ -137,26 +140,23 @@ let hp = 1;
 socket.on('sendEntitiesPositions', serverEntites => {
 	entities = serverEntites;
 
-	if (isPlaying && socket.id) {
-		const myPlayer = entities.find(e => e.id === socket.id) as Player; // on prend le player dans la liste des entité en cherchant le bon id pour avoir son score
+	// if (isPlaying && socket.id) {
+	// 	const myPlayer = entities.find(e => e.id === socket.id) as Player; // on prend le player dans la liste des entité en cherchant le bon id pour avoir son score
 
-		if (myPlayer) {
-			currentScore = myPlayer.score;
-			hp = myPlayer.hp;
-			hasSpawned = true;
-			const scoreHTML = document.getElementById('game-over-score'); // met à jour le score dans game over en caché
-			if (scoreHTML && myPlayer.score !== undefined) {
-				scoreHTML.innerText = `SCORE : ${currentScore}`;
-			}
-		} else if (hasSpawned) {
-			isPlaying = false;
-			hasSpawned = false;
-			navigateTo('view-game-over');
-		}
-	}
-});
-socket.on('sendPlayerPosition', serverPlayer => {
-	player = serverPlayer;
+	// 	if (myPlayer) {
+	// 		currentScore = myPlayer.score;
+	// 		hp = myPlayer.hp;
+	// 		hasSpawned = true;
+	// 		const scoreHTML = document.getElementById('game-over-score'); // met à jour le score dans game over en caché
+	// 		if (scoreHTML && myPlayer.score !== undefined) {
+	// 			scoreHTML.innerText = `SCORE : ${currentScore}`;
+	// 		}
+	// 	} else if (hasSpawned) {
+	// 		isPlaying = false;
+	// 		hasSpawned = false;
+	// 		navigateTo('view-game-over');
+	// 	}
+	// }
 });
 
 socket.on('sendPlayerPosition', serverPlayer => {
@@ -170,19 +170,22 @@ socket.on('startRendering', () => {
 	render();
 });
 
-function moveMonster() {
+function movePlayer() {
 	if (player != null) {
-		let move = movementManager.getMoveRequest(new Vector2D(player.x, player.y));
-		socket.emit('playerRequestsMove', move);
+		let move = movementManager.getMoveVector(new Vector2D(player.x, player.y));
+		if (!move.isNull()) {
+			socket.emit('playerRequestsMove', move);
+		}
 	}
 }
 
-setInterval(moveMonster, 1000 / 60);
+setInterval(movePlayer, 1000 / 60);
 const infoGame = document.getElementById('info-game');
 
 function render() {
 	context.clearRect(0, 0, canvas.width, canvas.height);
-	image = AssetManager.getImage(`perso${globalCharIndex}`);
+	// image = AssetManager.getImage(`perso${globalCharIndex}`);
+	console.log(canvas.width);
 	entities.forEach(entity => {
 		renderEntity(entity);
 	});
@@ -194,22 +197,48 @@ function render() {
 	requestAnimationFrame(render);
 }
 
-function renderEntity(entity: Entity) {
-	let img = image;
-	if (entity.patern !== undefined) {
-		img = AssetManager.getImage('enemy');
-	} else if (entity.velocity !== undefined) {
-		context.fillStyle = 'purple';
-		context.fillRect(entity.x, entity.y, entity.width, entity.height);
-		return;
-	} else if (entity.type === 'heart') {
-		img = AssetManager.getImage('heart');
-	}
+// function renderEntity(entity: Entity) {
+// 	let img = image;
+// 	if (entity.patern !== undefined) {
+// 		img = AssetManager.getImage('enemy');
+// 	} else if (entity.velocity !== undefined) {
+// 		context.fillStyle = 'purple';
+// 		context.fillRect(entity.x, entity.y, entity.width, entity.height);
+// 		return;
+// 	} else if (entity.type === 'heart') {
+// 		img = AssetManager.getImage('heart');
+// 	}
 
+// 	const topLeftX = entity.x - entity.width / 2;
+// 	const topLeftY = entity.y - entity.height / 2;
+// 	context.drawImage(img, topLeftX, topLeftY, entity.width, entity.height);
+// }
+
+function renderEntity(entity: Entity) {
+	const img = AssetManager.getImage(entity.sprite_name);
 	const topLeftX = entity.x - entity.width / 2;
 	const topLeftY = entity.y - entity.height / 2;
 	context.drawImage(img, topLeftX, topLeftY, entity.width, entity.height);
+	drawHitBox(entity);
+	drawMove(entity);
 }
+
+function drawHitBox(entity: Entity) {
+	const topLeftX = entity.x - entity.width / 2;
+	const topLeftY = entity.y - entity.height / 2;
+	context.strokeRect(topLeftX, topLeftY, entity.width, entity.height);
+}
+
+// function drawMove(entity: Entity) {
+// 	context.beginPath();
+// 	context.moveTo(entity.x, entity.y);
+// 	context.lineTo(
+// 		entity.x + entity.velocity.x * 50,
+// 		entity.y + entity.velocity.y * 50
+// 	);
+// 	context.stroke();
+// 	context.closePath();
+// }
 
 window.addEventListener('keydown', event => {
 	if (!isPlaying || event.repeat) return; //le event.repeat empeche de tirer un laser en restant appuyé sur espace

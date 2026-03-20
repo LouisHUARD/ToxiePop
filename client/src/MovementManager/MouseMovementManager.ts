@@ -1,4 +1,3 @@
-import { Movement } from '../../../common/fr/univlille/jsae/Movement.ts';
 import { Vector2D } from '../../../common/fr/univlille/jsae/Vector2D.ts';
 import type { MovementManager } from './MovementManager.ts';
 
@@ -8,17 +7,18 @@ export class MouseMovementManager implements MovementManager {
 	target: Vector2D | null;
 	limites: DOMRect;
 
+	readonly MIN_SPEED: number = 5;
+	readonly MAX_SPEED: number = 10;
+
 	constructor(canvas: HTMLCanvasElement) {
 		this.target = null;
 		this.limites = canvas.getBoundingClientRect();
 		canvas.addEventListener('mousemove', (event: MouseEvent) => {
-			// if ((event.target as HTMLElement).tagName === 'INPUT') return;
 			this.handleMouseMoveOnCanvas(event);
 		});
 	}
 
 	handleMouseMoveOnCanvas(event: MouseEvent) {
-		// if (document.activeElement?.tagName === 'INPUT') return;
 		event.preventDefault();
 
 		const target_x = event.clientX - this.limites.left;
@@ -26,12 +26,24 @@ export class MouseMovementManager implements MovementManager {
 		this.target = new Vector2D(target_x, target_y);
 	}
 
-	getMoveRequest(position: Vector2D): Movement {
+	getMoveVector(position: Vector2D): Vector2D {
 		if (this.target == null) {
-			return new Movement(new Vector2D(0, 0));
+			return new Vector2D(0, 0);
 		}
-		const direction = this.target.substract(position);
-		console.log(direction);
-		return new Movement(direction);
+		const distance = this.target.substract(position);
+		const direction = distance.normalize();
+		const speed = this.getSpeed(distance.r);
+		const speedVector = direction.multiplyBy(speed);
+		return speedVector;
+	}
+
+	getSpeed(distance: number) {
+		if (distance < this.MIN_SPEED) {
+			return distance;
+		}
+		if (distance > this.MAX_SPEED) {
+			return this.MAX_SPEED;
+		}
+		return this.MIN_SPEED + distance / this.MAX_SPEED;
 	}
 }

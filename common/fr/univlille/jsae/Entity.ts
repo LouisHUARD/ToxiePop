@@ -1,3 +1,5 @@
+import { Vector2D } from './Vector2D.ts';
+
 export class Entity {
 	x: number;
 	y: number;
@@ -5,10 +7,33 @@ export class Entity {
 	width: number;
 	height: number;
 
-	constructor(x: number, y: number, width: number, height: number) {
+	velocity: Vector2D;
+
+	sprite_name: string;
+
+	constructor(
+		x: number,
+		y: number,
+		width: number,
+		height: number,
+		sprite_name: string
+	) {
 		this.x = x;
 		this.y = y;
 		this.width = width;
 		this.height = height;
+		this.velocity = new Vector2D(0, 0);
+		this.sprite_name = sprite_name;
+	}
+
+	move() {
+		this.x += this.velocity.x;
+		this.y += this.velocity.y;
+		this.velocity.x = 0;
+		this.velocity.y = 0;
+	}
+
+	setVelocity(velocity: Vector2D) {
+		this.velocity = velocity;
 	}
 }

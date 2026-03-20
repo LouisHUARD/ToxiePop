@@ -1,12 +1,14 @@
 import { Vector2D } from '../../../common/fr/univlille/jsae/Vector2D.ts';
 import type { MovementManager } from './MovementManager.ts';
-import { Movement } from '../../../common/fr/univlille/jsae/Movement.ts';
 
 export class KeyMovementManager implements MovementManager {
 	up: boolean;
 	down: boolean;
 	left: boolean;
 	right: boolean;
+
+	readonly MIN_SPEED: number = 5;
+	readonly MAX_SPEED: number = 10;
 
 	constructor(window: Window) {
 		this.up = false;
@@ -62,7 +64,7 @@ export class KeyMovementManager implements MovementManager {
 		}
 	}
 
-	getMoveRequest(_position: Vector2D) {
+	getMoveVector(_position: Vector2D) {
 		let vx = 0;
 		let vy = 0;
 
@@ -78,6 +80,7 @@ export class KeyMovementManager implements MovementManager {
 		if (this.right) {
 			vx += 1;
 		}
-		return new Movement(new Vector2D(vx, vy));
+		const direction = new Vector2D(vx, vy).normalize();
+		return direction.multiplyBy(5);
 	}
 }
