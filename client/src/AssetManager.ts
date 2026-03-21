@@ -13,6 +13,8 @@ export class AssetManager {
             { name: 'heart', url: '/image/heart.png' },
             { name: 'bullet1', url: '/image/bulletn1.png' },
             { name: 'bullet2', url: '/image/bulletn2.png' },
+            { name: 'monster', url: '/image/Mechant.png' },
+            { name: 'badbullet', url: '/image/badbullet.png' },
             ];
 
         const tickets = assets.map(asset => {

@@ -4,6 +4,7 @@ import { Monster } from '../common/fr/univlille/jsae/Monster.ts';
 import { Bullet } from '../common/fr/univlille/jsae/Bullet.ts';
 import { Vector2D } from '../common/fr/univlille/jsae/Vector2D.ts';
 import { Bonus } from '../common/fr/univlille/jsae/Bonus.ts';
+import { ShooterMonster } from './ShooterMonster.ts';
 
 export class GameLoop {
 	entities: Array<Entity>;
@@ -58,10 +59,27 @@ export class GameLoop {
 	}
 
 	spawnMonster() {
-		const monstre = new Monster(800, 50 + Math.random() * 300, 50, 50);
-		this.monsterList.push(monstre);
-		this.entities.push(monstre);
-	}
+        // On définit la position de spawn (toujours à droite)
+        const spawnX = 800;
+        const spawnY = 50 + Math.random() * 300;
+
+        let monstre: Monster;
+
+        if (this.currentWave === 1) {
+            // Vague 1 : 100% de monstres normaux
+            monstre = new Monster(spawnX, spawnY, 50, 50);
+        } else {
+            // Vague 2+ : On fait un mix (50% de chance pour chaque)
+            if (Math.random() < 0.5) {
+                monstre = new Monster(spawnX, spawnY, 50, 50);
+            } else {
+                monstre = new ShooterMonster(spawnX, spawnY);
+            }
+        }
+
+        this.monsterList.push(monstre);
+        this.entities.push(monstre);
+    }
 
 	playerShoot() {
 		if (this.playerList.length === 0) return;
@@ -107,6 +125,11 @@ export class GameLoop {
 			if (m.x > 300) m.x -= m.speedX;
 			m.y += Math.sin(Date.now() / 300 + m.patern) * 2;
 
+            // On vérifie si c'est bien un ShooterMonster avant de l'appeler
+            if (m instanceof ShooterMonster) {
+                m.tryShoot(this); 
+            }
+
 			let monsterDied = false;
 
 			for (let pIndex = this.playerList.length - 1; pIndex >= 0; pIndex--) {
@@ -138,44 +161,61 @@ export class GameLoop {
 
 			let bulletHit = false;
 
-			for (let j = this.monsterList.length - 1; j >= 0; j--) {
-				const m = this.monsterList[j];
-
-				if (this.checkCollision(b, m)) {
-					this.monsterList.splice(j, 1);
-					this.removeEntityFromGlobals(m);
-					bulletHit = true;
-
-					const tireur = this.playerList.find(p => p.id === b.ownerId); // on cherche l'origine du tireur pour mettre des points au bon joueur pour le multi
-					if (tireur) {
-						tireur.score += 10; // +10 de score pour l'instant car on a que 1 monstre
-					}
-
-                    this.monstersKilled++; // +1 kill a chaque monstre tué
-
-                    if (this.currentWave === 1 && this.monstersKilled >= 5) {
-                        this.currentWave = 2;
-                        this.spawnDelay = 90; // Plus rapide a la vague 2
-                        console.log("VAGUE 2 !");
+            // si c'est une balle de monstre, on check la collision avec les joueurs
+            if (b.ownerId === 'monster') {
+                for (let pIndex = this.playerList.length - 1; pIndex >= 0; pIndex--) {
+                    const p = this.playerList[pIndex];
+                    if (this.checkCollision(b, p)) {
+                        p.hp -= 1; 
+                        bulletHit = true;
+                        
+                        if (p.hp <= 0) {
+                            this.playerList.splice(pIndex, 1);
+                            this.removeEntityFromGlobals(p);
+                        }
+                        break;
                     }
+                }
+            }else{
 
-                    if (this.currentWave === 2 && this.monstersKilled >= 15) {
-                        this.currentWave = 3;
-                        this.spawnDelay = 60; // Encore plus rapide
-                        console.log("VAGUE 3 !");
+                for (let j = this.monsterList.length - 1; j >= 0; j--) {
+                    const m = this.monsterList[j];
+
+                    if (this.checkCollision(b, m)) {
+                        this.monsterList.splice(j, 1);
+                        this.removeEntityFromGlobals(m);
+                        bulletHit = true;
+
+                        const tireur = this.playerList.find(p => p.id === b.ownerId); // on cherche l'origine du tireur pour mettre des points au bon joueur pour le multi
+                        if (tireur) {
+                            tireur.score += 10; // +10 de score pour l'instant car on a que 1 monstre
+                        }
+
+                        this.monstersKilled++; // +1 kill a chaque monstre tué
+
+                        if (this.currentWave === 1 && this.monstersKilled >= 5) {
+                            this.currentWave = 2;
+                            this.spawnDelay = 90; // Plus rapide a la vague 2
+                            console.log("VAGUE 2 !");
+                        }
+
+                        if (this.currentWave === 2 && this.monstersKilled >= 15) {
+                            this.currentWave = 3;
+                            this.spawnDelay = 60; // Encore plus rapide
+                            console.log("VAGUE 3 !");
+                        }
+
+                        if (Math.random() < 0.5) {
+                            // 20% de change de spawn en tuant un monstre
+                            const bonus = new Bonus(m.x, m.y, 'heart');
+                            this.bonusList.push(bonus);
+                            this.entities.push(bonus);
+                        }
+                        break;
                     }
-
-					if (Math.random() < 0.5) {
-						// 20% de change de spawn en tuant un monstre
-						const bonus = new Bonus(m.x, m.y, 'heart');
-						this.bonusList.push(bonus);
-						this.entities.push(bonus);
-					}
-					break;
-				}
-			}
-
-			if (bulletHit || b.x > 1000) {
+                }
+            }
+			if (bulletHit || b.x > 1000 || b.x < -50) {
 				this.bulletList.splice(i, 1);
 				this.removeEntityFromGlobals(b);
 			}
