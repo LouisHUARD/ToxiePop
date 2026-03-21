@@ -62,7 +62,7 @@ io.on('connection', socket => {
 
 	// Le joueur veut tirer
     socket.on('playerShoots', () => {
-        gameLoop.playerShoot(); 
+        gameLoop.playerShoot(socket.id); 
     });
 
 	// Click sur le bouton menu quand on est sur la page game over

@@ -13,8 +13,6 @@ import { MouseMovementManager } from './MovementManager/MouseMovementManager.ts'
 import type { Player } from '../../common/fr/univlille/jsae/Player.ts';
 import { Vector2D } from '../../common/fr/univlille/jsae/Vector2D.ts';
 
-let image: HTMLImageElement;
-
 AssetManager.loadAll();
 
 let globalPseudo = 'JOUEUR 1';

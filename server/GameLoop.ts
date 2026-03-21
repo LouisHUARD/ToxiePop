@@ -81,20 +81,61 @@ export class GameLoop {
         this.entities.push(monstre);
     }
 
-	playerShoot() {
+	playerShoot(playerId?: string) {
 		if (this.playerList.length === 0) return;
-		const player = this.playerList[0]; // On prend Toxie
+		let player = this.playerList[0];
+		const test = this.playerList.find(p => p.id === playerId);
+		if(test){
+			player = test;
+		}
 
-		const bullet = new Bullet(
-			player.x + 30,
-			player.y,
-			new Vector2D(7, 0),
-			player.id
-		);
-
-		this.bulletList.push(bullet);
-		this.entities.push(bullet);
+		if (player.hp <= 2) { // si on a 1 ou 2 coeur on tir normal
+            this.shootLevel1(player);
+        } else if (player.hp === 3) { // si on a 3 coeur on tir 3 balles
+            this.shootLevel2(player);
+        } else if (player.hp >= 4) { // si on a 4 coeur on tir 6 balles
+            this.shootLevel3(player);
+        }	
 	}
+
+    createPlayerBullet(player: Player, offsetY: number, vitesseX: number, vitesseY: number) {
+        const startX = player.x + 30;
+        const startY = player.y + offsetY;
+        
+        const bullet = new Bullet(startX, startY, new Vector2D(vitesseX, vitesseY), player.id);
+        
+        this.bulletList.push(bullet);
+        this.entities.push(bullet);
+    }
+
+    shootLevel1(player: Player) {
+		// Tout droit
+        this.createPlayerBullet(player, 0, 7, 0);
+    }
+
+    shootLevel2(player: Player) {
+		this.shootLevel1(player);
+		
+		// Diagonale Haut
+        this.createPlayerBullet(player, -10, 7, -3);
+
+		// Diagonale Bas
+        this.createPlayerBullet(player, 10, 7, 3);
+    }
+
+    shootLevel3(player: Player) {
+        // Doubles tout droit
+        this.createPlayerBullet(player, -10, 7, 0);
+        this.createPlayerBullet(player, 10, 7, 0);
+        
+        // Doubles Diagonale Haut
+        this.createPlayerBullet(player, -20, 7, -3);
+        this.createPlayerBullet(player, 0, 7, -3);
+        
+        // Doubles Diagonale Bas
+        this.createPlayerBullet(player, 0, 7, 3);
+        this.createPlayerBullet(player, 20, 7, 3);
+    }
 
 	checkCollision(entity1: Entity, entity2: Entity): boolean {
 		return (
@@ -158,7 +199,8 @@ export class GameLoop {
 		for (let i = this.bulletList.length - 1; i >= 0; i--) {
 			const b = this.bulletList[i];
 			b.x += b.velocity.x;
-
+			b.y += b.velocity.y;
+			
 			let bulletHit = false;
 
             // si c'est une balle de monstre, on check la collision avec les joueurs
@@ -215,10 +257,10 @@ export class GameLoop {
                     }
                 }
             }
-			if (bulletHit || b.x > 1000 || b.x < -50) {
-				this.bulletList.splice(i, 1);
-				this.removeEntityFromGlobals(b);
-			}
+			if (bulletHit || b.x > 1000 || b.x < -50 || b.y < -50 || b.y > 600) {
+                this.bulletList.splice(i, 1);
+                this.removeEntityFromGlobals(b);
+            }
 		}
 	}
 
