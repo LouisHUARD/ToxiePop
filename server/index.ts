@@ -40,7 +40,7 @@ io.on('connection', socket => {
 	console.log(`Nouvelle connexion du client ${socket.id}`);
 
 	socket.on('requestJoiningGame', (username, sprite) => {
-		let player = gameLoop.addOnePlayer(username);
+		let player = gameLoop.addOnePlayer(socket.id); // on ajoute avec l'id au lieu de l'username vu qu'on a id dans joueur
 		//io.emit('sendEntitiesPositions', gameLoop.entities);
 		socket.emit('startRendering');
 		socket.emit('sendPlayerPosition', player);

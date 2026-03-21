@@ -25,8 +25,8 @@ export class GameLoop {
 		this.entities.push(player);
 	}
 
-	addOnePlayer(username: string) {
-		const player = new Player(username, 50, 50, 100, 100);
+	addOnePlayer(id: string) {
+		const player = new Player(id, 50, 50, 100, 100);
 		this.entities.push(player);
 		this.playerList.push(player);
 		return player;
@@ -138,7 +138,7 @@ export class GameLoop {
 						tireur.score += 10; // +10 de score pour l'instant car on a que 1 monstre
 					}
 
-					if (Math.random() < 0.2) {
+					if (Math.random() < 1.0) {
 						// 20% de change de spawn en tuant un monstre
 						const bonus = new Bonus(m.x, m.y, 'heart');
 						this.bonusList.push(bonus);

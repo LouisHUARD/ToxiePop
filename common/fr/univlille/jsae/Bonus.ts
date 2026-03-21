@@ -5,7 +5,7 @@ export class Bonus extends Entity {
     speedX: number;
 
     constructor(x: number, y: number, type: 'heart') {
-        super(x, y, 40, 40);
+        super(x, y, 40, 40, "heart");
         this.type = type;
         this.speedX = 2; 
     }

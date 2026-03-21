@@ -138,25 +138,26 @@ let currentScore = 0;
 let hp = 1;
 
 socket.on('sendEntitiesPositions', serverEntites => {
-	entities = serverEntites;
+    entities = serverEntites;
 
-	// if (isPlaying && socket.id) {
-	// 	const myPlayer = entities.find(e => e.id === socket.id) as Player; // on prend le player dans la liste des entité en cherchant le bon id pour avoir son score
+    if (isPlaying && player) {
+        const myPlayer = entities.find(e => e.id === player.id) as Player; 
 
-	// 	if (myPlayer) {
-	// 		currentScore = myPlayer.score;
-	// 		hp = myPlayer.hp;
-	// 		hasSpawned = true;
-	// 		const scoreHTML = document.getElementById('game-over-score'); // met à jour le score dans game over en caché
-	// 		if (scoreHTML && myPlayer.score !== undefined) {
-	// 			scoreHTML.innerText = `SCORE : ${currentScore}`;
-	// 		}
-	// 	} else if (hasSpawned) {
-	// 		isPlaying = false;
-	// 		hasSpawned = false;
-	// 		navigateTo('view-game-over');
-	// 	}
-	// }
+        if (myPlayer) {
+            currentScore = myPlayer.score;
+            hp = myPlayer.hp;
+            hasSpawned = true; 
+            
+            const scoreHTML = document.getElementById('game-over-score');
+            if (scoreHTML && myPlayer.score !== undefined) {
+                scoreHTML.innerText = `SCORE : ${currentScore}`;
+            }
+        } else if (hasSpawned) {
+            isPlaying = false; 
+            hasSpawned = false;
+            navigateTo('view-game-over'); 
+        }
+    }
 });
 
 socket.on('sendPlayerPosition', serverPlayer => {
@@ -171,6 +172,7 @@ socket.on('startRendering', () => {
 });
 
 function movePlayer() {
+	if (!isPlaying) return;
 	if (player != null) {
 		let move = movementManager.getMoveVector(new Vector2D(player.x, player.y));
 		if (!move.isNull()) {
@@ -220,7 +222,7 @@ function renderEntity(entity: Entity) {
 	const topLeftY = entity.y - entity.height / 2;
 	context.drawImage(img, topLeftX, topLeftY, entity.width, entity.height);
 	drawHitBox(entity);
-	drawMove(entity);
+	//drawMove(entity);
 }
 
 function drawHitBox(entity: Entity) {
