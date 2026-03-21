@@ -68,6 +68,7 @@ function animateAndNavigate(
 	callback: Function | null = null
 ) {
 	buttonElement.classList.add('bubble-explode');
+	buttonElement.blur(); // on retire le focus sur le bouton sinon y'avais des bug après dans la partie
 	setTimeout(() => {
 		if (viewId === 'view-game' && !isPlaying) return; // Sans ca, bug quand on clique sur solo, le mode rejouer peut apparaitre 1 sec
 		navigateTo(viewId);
@@ -97,14 +98,14 @@ let hasSpawned = false; // le hasSpawned est la car j'avais un soucis pour l'aff
 
 document.getElementById('btn-solo')?.addEventListener('click', e => {
 	isPlaying = true;
-	let hasSpawned = false;
+	hasSpawned = false;
 	socket.emit('requestJoiningGame', globalPseudo, '');
 	animateAndNavigate(e.currentTarget as HTMLElement, 'view-game', initGame);
 });
 
 document.getElementById('btn-replay')?.addEventListener('click', e => {
 	isPlaying = true;
-	let hasSpawned = false;
+	hasSpawned = false;
 	socket.emit('restartGame');
 	animateAndNavigate(e.currentTarget as HTMLElement, 'view-game');
 });

@@ -37,52 +37,53 @@ const io = new IOServer<
 });
 
 io.on('connection', socket => {
-	console.log(`Nouvelle connexion du client ${socket.id}`);
+    console.log(`Nouvelle connexion du client ${socket.id}`);
 
-	socket.on('requestJoiningGame', (username, sprite) => {
-		let player = gameLoop.addOnePlayer(socket.id); // on ajoute avec l'id au lieu de l'username vu qu'on a id dans joueur
-		//io.emit('sendEntitiesPositions', gameLoop.entities);
-		socket.emit('startRendering');
-		socket.emit('sendPlayerPosition', player);
+    let player: Player | null = null;
 
-		socket.on('playerRequestsMove', (sentMove: Vector2D) => {
-			if (
-				MovementManager.attemptMovement(
-					player,
-					sentMove,
-					canvas_width,
-					canvas_height
-				)
-			) {
-				player.setVelocity(sentMove);
-				socket.emit('sendPlayerPosition', player);
-			}
-		});
+	// Rejoindre la partie
+    socket.on('requestJoiningGame', (username, sprite) => {
+        gameLoop.resetGame();
+        player = gameLoop.addOnePlayer(socket.id); 
+        
+        socket.emit('startRendering');
+        socket.emit('sendPlayerPosition', player);
+    });
+    
+	// Le joueur veut bouger
+    socket.on('playerRequestsMove', (sentMove: Vector2D) => {
+        if (player) {
+            if (MovementManager.attemptMovement(player, sentMove, canvas_width, canvas_height)) {
+                player.setVelocity(sentMove);
+                socket.emit('sendPlayerPosition', player);
+            }
+        }
+    });
 
-		socket.on('playerShoots', () => {
-			gameLoop.playerShoot();
-		});
+	// Le joueur veut tirer
+    socket.on('playerShoots', () => {
+        gameLoop.playerShoot(); 
+    });
 
-		socket.on('leaveGame', () => {
-            console.log('Retour au menu !');
-            gameLoop.resetGame(); // On nettoie tous les monstres et les joueurs
-        });
+	// Click sur le bouton menu quand on est sur la page game over
+    socket.on('leaveGame', () => {
+        console.log('Retour au menu !');
+        gameLoop.resetGame(); 
+    });
 
-		socket.on('restartGame', () => {
-			console.log('Partie relancée');
-			gameLoop.resetGame();
-			player = new Player(socket.id, 50, 50, 100, 100);
-			gameLoop.addPlayer(player);
-			socket.emit('sendPlayerPosition', player);
-		});
-	});
+	// relancer la partie
+    socket.on('restartGame', () => {
+        console.log('Partie relancée');
+        gameLoop.resetGame();
+        player = gameLoop.addOnePlayer(socket.id);
+        socket.emit('sendPlayerPosition', player);
+    });
 
-	socket.on('disconnect', () => {
-		console.log(`Déconnexion du client ${socket.id}`);
-		// SANS CA, si on fait f5, le perso d'avant n'est pas supprimé, donc on le supp de la liste
-		gameLoop.resetGame();
-		//io.emit('sendEntitiesPositions', gameLoop.entities);
-	});
+	// quitte la page
+    socket.on('disconnect', () => {
+        console.log(`Déconnexion du client ${socket.id}`);
+        gameLoop.resetGame();
+    });
 });
 
 
