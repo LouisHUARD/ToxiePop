@@ -233,7 +233,9 @@ export class GameLoop {
 			for (let p of this.playerList) {
 				// pour tous les joueurs dans la liste pour l'instant on en a que 1 parce que ya que solo mais pour plus tard c'est mieux
 				if (this.checkCollision(p, bonus)) {
-					p.hp += 1;
+					if (p.hp < 4) {
+                        p.hp += 1;
+                    }
 					collected = true;
 					break;
 				}

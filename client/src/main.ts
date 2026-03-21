@@ -196,7 +196,18 @@ function render() {
 	});
 	if (isPlaying) {
 		if (infoGame) {
-			infoGame.innerText = `${globalPseudo} | Score: ${currentScore} | Vies: ${hp}`;
+			let affichageCoeurs = "";
+            const maxHp = 4; // La limite maximum qu'on a fixée qui est de 4
+            
+            for (let i = 0; i < maxHp; i++) {
+                if (i < hp) {
+                    affichageCoeurs += "❤️ "; // des emojis pour l'instant
+                } else {
+                    affichageCoeurs += "🤍 ";
+                }
+            }
+
+            infoGame.innerText = `${globalPseudo} | Score: ${currentScore} | ${affichageCoeurs}`;
 		}
 	}
 	requestAnimationFrame(render);
