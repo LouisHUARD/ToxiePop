@@ -11,6 +11,10 @@ export class GameLoop {
 	monsterList: Array<Monster>;
 	bulletList: Array<Bullet>;
 	bonusList: Array<Bonus>;
+    spawnTimer: number;
+    currentWave: number;    // La vague actuelle
+    monstersKilled: number; // Le compteur de kills
+    spawnDelay: number;     // Le temps entre chaque monstre
 
 	constructor() {
 		this.entities = new Array<Entity>();
@@ -18,6 +22,10 @@ export class GameLoop {
 		this.monsterList = new Array<Monster>();
 		this.bulletList = new Array<Bullet>();
 		this.bonusList = new Array<Bonus>();
+        this.spawnTimer = 0;
+        this.currentWave = 1;
+        this.monstersKilled = 0;
+        this.spawnDelay = 120; // 2 secondes pour commencer
 	}
 
 	addPlayer(player: Player) {
@@ -42,6 +50,11 @@ export class GameLoop {
 		this.bulletList = [];
 		this.entities = [];
 		this.bonusList = [];
+
+        this.spawnTimer = 0;
+        this.currentWave = 1;
+        this.monstersKilled = 0;
+        this.spawnDelay = 120;
 	}
 
 	spawnMonster() {
@@ -138,7 +151,21 @@ export class GameLoop {
 						tireur.score += 10; // +10 de score pour l'instant car on a que 1 monstre
 					}
 
-					if (Math.random() < 1.0) {
+                    this.monstersKilled++; // +1 kill a chaque monstre tué
+
+                    if (this.currentWave === 1 && this.monstersKilled >= 5) {
+                        this.currentWave = 2;
+                        this.spawnDelay = 90; // Plus rapide a la vague 2
+                        console.log("VAGUE 2 !");
+                    }
+
+                    if (this.currentWave === 2 && this.monstersKilled >= 15) {
+                        this.currentWave = 3;
+                        this.spawnDelay = 60; // Encore plus rapide
+                        console.log("VAGUE 3 !");
+                    }
+
+					if (Math.random() < 0.5) {
 						// 20% de change de spawn en tuant un monstre
 						const bonus = new Bonus(m.x, m.y, 'heart');
 						this.bonusList.push(bonus);
@@ -180,10 +207,23 @@ export class GameLoop {
 		}
 	}
 
+    updateSpawns() {
+        if (this.playerList.length > 0) {
+            this.spawnTimer++;
+            
+            // On utilise spawnDelay au lieu de 120 !
+            if (this.spawnTimer >= this.spawnDelay) { 
+                this.spawnMonster();
+                this.spawnTimer = 0;
+            }
+        }
+    }
+
 	update() {
 		this.updatePlayers();
 		this.updateMonsters();
 		this.updateBullets();
 		this.updateBonuses();
+        this.updateSpawns();
 	}
 }

@@ -110,7 +110,9 @@ document.getElementById('btn-replay')?.addEventListener('click', e => {
 });
 
 document.getElementById('btn-menu-from-game')?.addEventListener('click', e => {
-	animateAndNavigate(e.currentTarget as HTMLElement, 'view-accueil');
+    isPlaying = false; // On bloque les actions du joueur
+    socket.emit('leaveGame'); // On envoie que on a quitté le jeu
+    animateAndNavigate(e.currentTarget as HTMLElement, 'view-accueil');
 });
 
 // let image: HTMLImageElement;

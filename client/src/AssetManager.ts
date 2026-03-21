@@ -10,7 +10,9 @@ export class AssetManager {
             { name: 'perso1', url: '/image/perso2.png' },
             { name: 'perso2', url: '/image/perso3.png' },
             { name: 'enemy', url: '/image/monster.png' },
-            { name: 'heart', url: '/image/heart.png' }
+            { name: 'heart', url: '/image/heart.png' },
+            { name: 'bullet1', url: '/image/bulletn1.png' },
+            { name: 'bullet2', url: '/image/bulletn2.png' },
             ];
 
         const tickets = assets.map(asset => {

@@ -63,6 +63,11 @@ io.on('connection', socket => {
 			gameLoop.playerShoot();
 		});
 
+		socket.on('leaveGame', () => {
+            console.log('Retour au menu !');
+            gameLoop.resetGame(); // On nettoie tous les monstres et les joueurs
+        });
+
 		socket.on('restartGame', () => {
 			console.log('Partie relancée');
 			gameLoop.resetGame();
@@ -80,10 +85,7 @@ io.on('connection', socket => {
 	});
 });
 
-//fait apparaitre les monstre tous les 10s
-setInterval(() => {
-	gameLoop.spawnMonster();
-}, 10000);
+
 
 //fait avancer et enviue les nouvelles positions 60 fois/s
 setInterval(() => {

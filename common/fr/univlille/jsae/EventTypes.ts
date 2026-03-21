@@ -13,6 +13,7 @@ export interface ClientToServerEvents {
 	playerShoots: () => void;
 	restartGame: () => void;
 	requestJoiningGame: (username: string, sprite: string) => void;
+	leaveGame: () => void;
 }
 
 export interface InterServerEvents {
