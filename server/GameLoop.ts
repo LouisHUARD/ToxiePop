@@ -60,8 +60,8 @@ export class GameLoop {
 
 	spawnMonster() {
 		// On définit la position de spawn (toujours à droite)
-		const spawnX = 800;
-		const spawnY = 50 + Math.random() * 300;
+		const spawnX = 1350;
+		const spawnY = 50 + Math.random() * 620;
 
 		let monstre: Monster;
 
@@ -177,11 +177,11 @@ export class GameLoop {
 		for (let j = this.monsterList.length - 1; j >= 0; j--) {
 			const m = this.monsterList[j];
 
-			if (m.x > 300) m.x -= m.speedX;
+			if (m.x > 640) m.x -= m.speedX; // mur invisible
 			m.y += Math.sin(Date.now() / 300 + m.patern) * 2;
 
 			// On vérifie si c'est bien un ShooterMonster avant de l'appeler
-			if (m instanceof ShooterMonster && m.x <= 600) {
+			if (m instanceof ShooterMonster && m.x <= 1280) {
 				m.tryShoot(this);
 			}
 
@@ -270,7 +270,7 @@ export class GameLoop {
 					}
 				}
 			}
-            if (bulletHit || b.x > 620 || b.x < -20 || b.y < -20 || b.y > 420) {
+            if (bulletHit || b.x > 1350 || b.x < -50 || b.y < -50 || b.y > 770) {
                 this.bulletList.splice(i, 1);
                 this.removeEntityFromGlobals(b);
             }
