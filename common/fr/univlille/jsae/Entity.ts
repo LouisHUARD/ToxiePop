@@ -36,4 +36,18 @@ export class Entity {
 	setVelocity(velocity: Vector2D) {
 		this.velocity = velocity;
 	}
+
+	collidesWith(other: Entity) {
+		const topLeftX1 = this.x - this.width / 2;
+		const topLeftY1 = this.y - this.height / 2;
+		const topLeftX2 = other.x - other.width / 2;
+		const topLeftY2 = other.y - other.height / 2;
+
+		return (
+			topLeftX1 < topLeftX2 + other.width &&
+			topLeftX1 + this.width > topLeftX2 &&
+			topLeftY1 < topLeftY2 + other.height &&
+			topLeftY1 + this.height > topLeftY2
+		);
+	}
 }
