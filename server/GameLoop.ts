@@ -181,7 +181,7 @@ export class GameLoop {
 			m.y += Math.sin(Date.now() / 300 + m.patern) * 2;
 
 			// On vérifie si c'est bien un ShooterMonster avant de l'appeler
-			if (m instanceof ShooterMonster) {
+			if (m instanceof ShooterMonster && m.x <= 600) {
 				m.tryShoot(this);
 			}
 
@@ -270,10 +270,10 @@ export class GameLoop {
 					}
 				}
 			}
-			if (bulletHit || b.x > 1000 || b.x < -50 || b.y < -50 || b.y > 600) {
-				this.bulletList.splice(i, 1);
-				this.removeEntityFromGlobals(b);
-			}
+            if (bulletHit || b.x > 620 || b.x < -20 || b.y < -20 || b.y > 420) {
+                this.bulletList.splice(i, 1);
+                this.removeEntityFromGlobals(b);
+            }
 		}
 	}
 
