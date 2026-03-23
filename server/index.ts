@@ -17,8 +17,8 @@ import { MovementManager } from './MovementCalculator.ts';
 
 const gameLoop = new GameLoop();
 
-const canvas_width = 600;
-const canvas_height = 400;
+const canvas_width = 1280;
+const canvas_height = 720;
 
 const httpServer = http.createServer((_req, res) => {
 	res.statusCode = 200;

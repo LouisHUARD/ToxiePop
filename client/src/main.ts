@@ -124,11 +124,6 @@ const socket: Socket<ServerToClientEvents, ClientToServerEvents> = io(
 const canvas = document.querySelector<HTMLCanvasElement>('.gameCanvas')!,
 	context = canvas.getContext('2d')!;
 
-function resampleCanvas() {
-	canvas.width = canvas.clientWidth;
-	canvas.height = canvas.clientHeight;
-}
-
 let mmm: MouseMovementManager;
 let kmm: KeyMovementManager;
 let movementManager: MovementManager;
@@ -264,7 +259,5 @@ window.addEventListener('keydown', event => {
 });
 
 function initGame() {
-	const canvasResizeObserver = new ResizeObserver(() => resampleCanvas());
-	canvasResizeObserver.observe(canvas);
 	requestAnimationFrame(render);
 }
