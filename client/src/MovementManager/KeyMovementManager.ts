@@ -2,19 +2,18 @@ import { Vector2D } from '../../../common/fr/univlille/jsae/Vector2D.ts';
 import type { MovementManager } from './MovementManager.ts';
 
 export class KeyMovementManager implements MovementManager {
-	up: boolean;
-	down: boolean;
-	left: boolean;
-	right: boolean;
+	up: boolean = false;
+	down: boolean = false;
+	left: boolean = false;
+	right: boolean = false;
+
+	vX: number = 0;
+	vY: number = 0;
 
 	readonly MIN_SPEED: number = 5;
 	readonly MAX_SPEED: number = 10;
 
 	constructor(window: Window) {
-		this.up = false;
-		this.down = false;
-		this.left = false;
-		this.right = false;
 		window.addEventListener('keydown', event =>
 			this.handleKeyDownOnCanvas(event)
 		);

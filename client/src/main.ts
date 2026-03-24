@@ -109,15 +109,15 @@ document.getElementById('btn-replay')?.addEventListener('click', e => {
 });
 
 document.getElementById('btn-menu-from-game')?.addEventListener('click', e => {
-    isPlaying = false; // On bloque les actions du joueur
-    socket.emit('leaveGame'); // On envoie que on a quitté le jeu
-    animateAndNavigate(e.currentTarget as HTMLElement, 'view-accueil');
+	isPlaying = false; // On bloque les actions du joueur
+	socket.emit('leaveGame'); // On envoie que on a quitté le jeu
+	animateAndNavigate(e.currentTarget as HTMLElement, 'view-accueil');
 });
 
 // let image: HTMLImageElement;
 // AssetManager.loadAll().then(() => (image = AssetManager.getImage('perso0')));
 
-const socket: Socket<ServerToClientEvents, ClientToServerEvents> = io(
+export const socket: Socket<ServerToClientEvents, ClientToServerEvents> = io(
 	window.location.hostname + ':8080'
 );
 
@@ -134,26 +134,26 @@ let currentScore = 0;
 let hp = 1;
 
 socket.on('sendEntitiesPositions', serverEntites => {
-    entities = serverEntites;
+	entities = serverEntites;
 
-    if (isPlaying && player) {
-        const myPlayer = entities.find(e => e.id === player.id) as Player; 
+	if (isPlaying && player) {
+		const myPlayer = entities.find(e => e.id === player.id) as Player;
 
-        if (myPlayer) {
-            currentScore = myPlayer.score;
-            hp = myPlayer.hp;
-            hasSpawned = true; 
-            
-            const scoreHTML = document.getElementById('game-over-score');
-            if (scoreHTML && myPlayer.score !== undefined) {
-                scoreHTML.innerText = `SCORE : ${currentScore}`;
-            }
-        } else if (hasSpawned) {
-            isPlaying = false; 
-            hasSpawned = false;
-            navigateTo('view-game-over'); 
-        }
-    }
+		if (myPlayer) {
+			currentScore = myPlayer.score;
+			hp = myPlayer.hp;
+			hasSpawned = true;
+
+			const scoreHTML = document.getElementById('game-over-score');
+			if (scoreHTML && myPlayer.score !== undefined) {
+				scoreHTML.innerText = `SCORE : ${currentScore}`;
+			}
+		} else if (hasSpawned) {
+			isPlaying = false;
+			hasSpawned = false;
+			navigateTo('view-game-over');
+		}
+	}
 });
 
 socket.on('sendPlayerPosition', serverPlayer => {
@@ -189,18 +189,18 @@ function render() {
 	});
 	if (isPlaying) {
 		if (infoGame) {
-			let affichageCoeurs = "";
-            const maxHp = 4; // La limite maximum qu'on a fixée qui est de 4
-            
-            for (let i = 0; i < maxHp; i++) {
-                if (i < hp) {
-                    affichageCoeurs += "❤️ "; // des emojis pour l'instant
-                } else {
-                    affichageCoeurs += "🤍 ";
-                }
-            }
+			let affichageCoeurs = '';
+			const maxHp = 4; // La limite maximum qu'on a fixée qui est de 4
 
-            infoGame.innerText = `${globalPseudo} | Score: ${currentScore} | ${affichageCoeurs}`;
+			for (let i = 0; i < maxHp; i++) {
+				if (i < hp) {
+					affichageCoeurs += '❤️ '; // des emojis pour l'instant
+				} else {
+					affichageCoeurs += '🤍 ';
+				}
+			}
+
+			infoGame.innerText = `${globalPseudo} | Score: ${currentScore} | ${affichageCoeurs}`;
 		}
 	}
 	requestAnimationFrame(render);
@@ -259,5 +259,12 @@ window.addEventListener('keydown', event => {
 });
 
 function initGame() {
+	// const canvasResizeObserver = new ResizeObserver(() => resampleCanvas());
+	// canvasResizeObserver.observe(canvas);
 	requestAnimationFrame(render);
 }
+
+// function resampleCanvas() {
+// 	canvas.width = canvas.clientWidth;
+// 	canvas.height = canvas.clientHeight;
+// }
