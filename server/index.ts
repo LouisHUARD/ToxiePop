@@ -37,56 +37,58 @@ const io = new IOServer<
 });
 
 io.on('connection', socket => {
-    console.log(`Nouvelle connexion du client ${socket.id}`);
+	console.log(`Nouvelle connexion du client ${socket.id}`);
 
-    let player: Player | null = null;
+	let player: Player | null = null;
 
 	// Rejoindre la partie
-    socket.on('requestJoiningGame', (username, sprite) => {
-        gameLoop.resetGame();
-        player = gameLoop.addOnePlayer(socket.id); 
-        
-        socket.emit('startRendering');
-        socket.emit('sendPlayerPosition', player);
-    });
-    
+	socket.on('requestJoiningGame', (username, sprite) => {
+		gameLoop.resetGame();
+		player = gameLoop.addOnePlayer(socket.id);
+
+		socket.emit('startRendering');
+		socket.emit('sendPlayerPosition', player);
+	});
+
 	// Le joueur veut bouger
-    socket.on('playerRequestsMove', (sentMove: Vector2D) => {
-        if (player) {
-            if (MovementManager.attemptMovement(player, sentMove, canvas_width, canvas_height)) {
-                player.setVelocity(sentMove);
-                socket.emit('sendPlayerPosition', player);
-            }
-        }
-    });
+	socket.on('playerRequestsMove', (sentMove: Vector2D) => {
+		if (player) {
+			let limitedMove = MovementManager.limitMovement(
+				player,
+				sentMove,
+				canvas_width,
+				canvas_height
+			);
+			player.setVelocity(limitedMove);
+			socket.emit('sendPlayerPosition', player);
+		}
+	});
 
 	// Le joueur veut tirer
-    socket.on('playerShoots', () => {
-        gameLoop.playerShoot(socket.id); 
-    });
+	socket.on('playerShoots', () => {
+		gameLoop.playerShoot(socket.id);
+	});
 
 	// Click sur le bouton menu quand on est sur la page game over
-    socket.on('leaveGame', () => {
-        console.log('Retour au menu !');
-        gameLoop.resetGame(); 
-    });
+	socket.on('leaveGame', () => {
+		console.log('Retour au menu !');
+		gameLoop.resetGame();
+	});
 
 	// relancer la partie
-    socket.on('restartGame', () => {
-        console.log('Partie relancée');
-        gameLoop.resetGame();
-        player = gameLoop.addOnePlayer(socket.id);
-        socket.emit('sendPlayerPosition', player);
-    });
+	socket.on('restartGame', () => {
+		console.log('Partie relancée');
+		gameLoop.resetGame();
+		player = gameLoop.addOnePlayer(socket.id);
+		socket.emit('sendPlayerPosition', player);
+	});
 
 	// quitte la page
-    socket.on('disconnect', () => {
-        console.log(`Déconnexion du client ${socket.id}`);
-        gameLoop.resetGame();
-    });
+	socket.on('disconnect', () => {
+		console.log(`Déconnexion du client ${socket.id}`);
+		gameLoop.resetGame();
+	});
 });
-
-
 
 //fait avancer et enviue les nouvelles positions 60 fois/s
 setInterval(() => {
