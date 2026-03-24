@@ -97,7 +97,7 @@ let hasSpawned = false; // le hasSpawned est la car j'avais un soucis pour l'aff
 document.getElementById('btn-solo')?.addEventListener('click', e => {
 	isPlaying = true;
 	hasSpawned = false;
-	socket.emit('requestJoiningGame', globalPseudo, '');
+	socket.emit('requestJoiningGame', globalPseudo, 'perso' + globalCharIndex);
 	animateAndNavigate(e.currentTarget as HTMLElement, 'view-game', initGame);
 });
 
@@ -123,6 +123,11 @@ export const socket: Socket<ServerToClientEvents, ClientToServerEvents> = io(
 
 const canvas = document.querySelector<HTMLCanvasElement>('.gameCanvas')!,
 	context = canvas.getContext('2d')!;
+
+function resampleCanvas() {
+	canvas.width = canvas.clientWidth;
+	canvas.height = canvas.clientHeight;
+}
 
 let mmm: MouseMovementManager;
 let kmm: KeyMovementManager;
@@ -206,30 +211,12 @@ function render() {
 	requestAnimationFrame(render);
 }
 
-// function renderEntity(entity: Entity) {
-// 	let img = image;
-// 	if (entity.patern !== undefined) {
-// 		img = AssetManager.getImage('enemy');
-// 	} else if (entity.velocity !== undefined) {
-// 		context.fillStyle = 'purple';
-// 		context.fillRect(entity.x, entity.y, entity.width, entity.height);
-// 		return;
-// 	} else if (entity.type === 'heart') {
-// 		img = AssetManager.getImage('heart');
-// 	}
-
-// 	const topLeftX = entity.x - entity.width / 2;
-// 	const topLeftY = entity.y - entity.height / 2;
-// 	context.drawImage(img, topLeftX, topLeftY, entity.width, entity.height);
-// }
-
 function renderEntity(entity: Entity) {
 	const img = AssetManager.getImage(entity.sprite_name);
 	const topLeftX = entity.x - entity.width / 2;
 	const topLeftY = entity.y - entity.height / 2;
 	context.drawImage(img, topLeftX, topLeftY, entity.width, entity.height);
 	drawHitBox(entity);
-	//drawMove(entity);
 }
 
 function drawHitBox(entity: Entity) {
@@ -237,17 +224,6 @@ function drawHitBox(entity: Entity) {
 	const topLeftY = entity.y - entity.height / 2;
 	context.strokeRect(topLeftX, topLeftY, entity.width, entity.height);
 }
-
-// function drawMove(entity: Entity) {
-// 	context.beginPath();
-// 	context.moveTo(entity.x, entity.y);
-// 	context.lineTo(
-// 		entity.x + entity.velocity.x * 50,
-// 		entity.y + entity.velocity.y * 50
-// 	);
-// 	context.stroke();
-// 	context.closePath();
-// }
 
 window.addEventListener('keydown', event => {
 	if (!isPlaying || event.repeat) return; //le event.repeat empeche de tirer un laser en restant appuyé sur espace
@@ -259,12 +235,7 @@ window.addEventListener('keydown', event => {
 });
 
 function initGame() {
-	// const canvasResizeObserver = new ResizeObserver(() => resampleCanvas());
-	// canvasResizeObserver.observe(canvas);
+	const canvasResizeObserver = new ResizeObserver(() => resampleCanvas());
+	canvasResizeObserver.observe(canvas);
 	requestAnimationFrame(render);
 }
-
-// function resampleCanvas() {
-// 	canvas.width = canvas.clientWidth;
-// 	canvas.height = canvas.clientHeight;
-// }

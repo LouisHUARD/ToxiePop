@@ -27,6 +27,8 @@ const httpServer = http.createServer((_req, res) => {
 	res.end(msg);
 });
 
+
+
 const io = new IOServer<
 	ClientToServerEvents,
 	ServerToClientEvents,
@@ -41,10 +43,11 @@ io.on('connection', socket => {
 
 	let player: Player | null = null;
 
+
 	// Rejoindre la partie
 	socket.on('requestJoiningGame', (username, sprite) => {
 		gameLoop.resetGame();
-		player = gameLoop.addOnePlayer(socket.id);
+		player = gameLoop.addOnePlayer(socket.id, username, sprite);
 
 		socket.emit('startRendering');
 		socket.emit('sendPlayerPosition', player);
