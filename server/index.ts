@@ -14,6 +14,7 @@ import { GameLoop } from './GameLoop.ts';
 import { Player } from '../common/fr/univlille/jsae/Player.ts';
 import type { Vector2D } from '../common/fr/univlille/jsae/Vector2D.ts';
 import { MovementManager } from './MovementCalculator.ts';
+import { getTopScores } from './database.ts';
 
 const gameLoop = new GameLoop();
 
@@ -53,6 +54,15 @@ io.on('connection', socket => {
 		socket.emit('sendPlayerPosition', player);
 	});
 
+	// on veut le classement
+	socket.on('requestFullLeaderboard', (filter) => {
+        getTopScores(filter,(err, rows) => {
+            if (!err) {
+                socket.emit('sendFullLeaderboard', rows);
+            }
+        });
+    });
+	
 	// Le joueur veut bouger
 	socket.on('playerRequestsMove', (sentMove: Vector2D) => {
 		if (player) {
@@ -97,6 +107,11 @@ io.on('connection', socket => {
 setInterval(() => {
 	gameLoop.update(); //fait avancer
 	io.emit('sendEntitiesPositions', gameLoop.entities); //envoie les nouvelles positions
+	getTopScores('all',(err: Error | null, rows) => {
+        if (!err) {
+            io.emit('updateLeaderboard', rows);
+        }
+    });
 }, 1000 / 60);
 
 let port = env.PORT;

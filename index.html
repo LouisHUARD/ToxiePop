@@ -33,6 +33,8 @@
         <div class="buttons-scatter-container">
             <button class="btn-style action-btn btn-solo" id="btn-solo">SOLO</button>
             <button class="btn-style action-btn btn-profil" id="btn-profil">PROFIL</button>
+            <button class="btn-style action-btn btn-leaderboard" id="btn-go-leaderboard">CLASSEMENT</button>
+
         </div>
     </div>
 
@@ -56,6 +58,35 @@
         </div>
     </div>
 
+    <div id="view-leaderboard" class="view">
+        <button id="btn-menu-from-leaderboard" class="btn-style btn-small" style="position: absolute; top: 20px; left: 20px;">MENU</button>
+        <img src="/image/Logo_Toxie.png" alt="Toxie Logo" class="logo">
+        <h1 class="title">CLASSEMENT</h1>
+
+        <div class="leaderboard-main-container">
+            <div class="tabs-container">
+                <button class="tab-btn" id="btn-tab-weekly">HEBDOMADAIRE</button>
+                <button class="tab-btn active" id="btn-tab-all">ALL TIME</button>
+                <button class="tab-btn" id="btn-tab-daily">QUOTIDIEN</button>
+            </div>
+
+            <div class="table-wrapper">
+                <table class="styled-table">
+                    <thead>
+                        <tr>
+                            <th>RANG</th>
+                            <th>PSEUDO</th>
+                            <th>SCORE</th>
+                            <th>DATE</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboard-tbody">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
 	<div id="view-game-over" class="view">
         <h1 class="title">GAME OVER</h1>
         

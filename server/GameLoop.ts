@@ -5,6 +5,8 @@ import { Bullet } from '../common/fr/univlille/jsae/Bullet.ts';
 import { Vector2D } from '../common/fr/univlille/jsae/Vector2D.ts';
 import { Bonus } from '../common/fr/univlille/jsae/Bonus.ts';
 import { ShooterMonster } from './ShooterMonster.ts';
+import { saveScore } from './database.ts';
+
 const SERVER_WIDTH = 1280;
 const MUR_INVISIBLE_GAUCHE = (1280 / 2) + 100;
 
@@ -236,6 +238,7 @@ spawnMoucheCluster() {
 					monsterDied = true;
 					if (p.hp <= 0) {
 						// on meurt seulement si on a 0 hp
+						saveScore(p.username, p.score);
 						this.playerList.splice(pIndex, 1);
 						this.removeEntityFromGlobals(p);
 					}
