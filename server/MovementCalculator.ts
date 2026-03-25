@@ -1,7 +1,7 @@
 import type { Entity } from '../common/fr/univlille/jsae/Entity.ts';
 import { Vector2D } from '../common/fr/univlille/jsae/Vector2D.ts';
 
-export class MovementManager {
+export class MovementCalculator {
 	// 	static attemptMovement(
 	// 		entity: Entity,
 	// 		moveRequest: Vector2D,

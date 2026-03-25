@@ -233,3 +233,9 @@ canvas{
 .styled-table tbody tr:nth-child(even) {
     background-color: #b3c2ce;
 }
+
+.view-settings button.selected{
+    background-color: white;
+    border-color: #1a1a3a;
+    color: #1a1a3a;
+}
