@@ -235,13 +235,39 @@ function movePlayer() {
 setInterval(movePlayer, 1000 / 60);
 const infoGame = document.getElementById('info-game');
 
+
+// Variables pour faire défiler le fond et donner une impression de mouvement
+let defillement = 0;
+//vitesse de defilement du fond
+const BG_SPEED = 0.5; 
+
 function render() {
+
+	const bgImg = AssetManager.getImage('background');
+    
+    if (bgImg) {
+        // On récupère la vraie largeur de l'image
+        const imgWidth = bgImg.width; 
+        
+        defillement -= BG_SPEED;
+
+        // Si l'image sort totalement à gauche, on la relance
+        if (defillement <= -imgWidth) {
+            defillement = 0;
+        }
+
+        // On dessine l'image
+        context.drawImage(bgImg, defillement, 0, imgWidth, 720);
+        context.drawImage(bgImg, defillement + imgWidth, 0, imgWidth, 720);
+    } else {
 	context.clearRect(0, 0, canvas.width, canvas.height);
+	}
 	// image = AssetManager.getImage(`perso${globalCharIndex}`);
 	console.log(canvas.width);
 	entities.forEach(entity => {
 		renderEntity(entity);
 	});
+
 	if (isPlaying) {
 		if (infoGame) {
 			let affichageCoeurs = '';

@@ -15,6 +15,7 @@ export class AssetManager {
             { name: 'bullet2', url: '/image/bulletn2.png' },
             { name: 'monster', url: '/image/Mechant.png' },
             { name: 'badbullet', url: '/image/badbullet.png' },
+            { name: 'background', url: '/image/Sprite-0002.png' },
             ];
 
         const tickets = assets.map(asset => {
