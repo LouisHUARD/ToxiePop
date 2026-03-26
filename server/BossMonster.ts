@@ -5,7 +5,7 @@ import { Vector2D } from '../common/fr/univlille/jsae/Vector2D.ts';
 
 export class BossMonster extends Monster {
     shootTimer: number; 
-    SHOOT_DELAY: number = 80; // tire plus souvent que le ShooterMonster
+    nextShootDelay: number;
 
     constructor(x: number, y: number, currentWave: number) {
         super(x, y, 150, 150); 
@@ -13,14 +13,16 @@ export class BossMonster extends Monster {
         this.hp = 40 + (currentWave * 5); 
         this.shootTimer = 0; 
         this.direction = new Vector2D(0, 4); 
+        // Un délai de tir de départ entre 20 et 50 frames
+        this.nextShootDelay = 20 + (Math.random() * 30);
     }
 
     tryShoot(gameLoop: GameLoop) {
         this.shootTimer++;
 
-        if (this.shootTimer >= this.SHOOT_DELAY) {
+        if (this.shootTimer >= this.nextShootDelay) {
             this.shootTimer = 0; 
-            
+            this.nextShootDelay = 40 + (Math.random() * 30);
             // Doubles tout droit
             this.createBossBullet(gameLoop, -10, -8, 0); 
             this.createBossBullet(gameLoop, 10, -8, 0); 

@@ -228,14 +228,12 @@ export class GameLoop {
                 // Il peut commencer à tirer même pendant son entrée !
                 m.tryShoot(this);
                 
-            } else if (m instanceof ShooterMonster) {
-
-				// Patern Shooter
-				if (m.x > MUR_INVISIBLE_GAUCHE) {
-					m.x -= 3; //vitesse
-				}
-				m.tryShoot(this);
-			} else {
+            }  else if (m instanceof ShooterMonster) {
+                // On appelle la fonction de mouvement
+                m.updateMovement(MUR_INVISIBLE_GAUCHE, SERVER_WIDTH);
+                
+                m.tryShoot(this);
+            } else {
 				m.y += m.direction.y;
 
 				m.x += m.direction.x;
