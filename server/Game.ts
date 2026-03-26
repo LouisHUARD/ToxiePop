@@ -6,6 +6,7 @@ import { Vector2D } from '../common/fr/univlille/jsae/Vector2D.ts';
 import { Bonus } from '../common/fr/univlille/jsae/Bonus.ts';
 import { ShooterMonster } from './ShooterMonster.ts';
 import { saveScore } from './database.ts';
+import { BossMonster } from './BossMonster.ts';
 
 const SERVER_WIDTH = 1280;
 const MUR_INVISIBLE_GAUCHE = 1280 / 2 + 100;
@@ -199,7 +200,7 @@ export class GameLoop {
 		const spawnX = SERVER_WIDTH;
 		const spawnY = 50 + Math.random() * 600;
 
-		const shooter = new ShooterMonster(spawnX, spawnY);
+		const shooter = new ShooterMonster(spawnX, spawnY, this.currentWave);
 		this.monsterList.push(shooter);
 		this.entities.push(shooter);
 	}
@@ -208,7 +209,27 @@ export class GameLoop {
 		for (let j = this.monsterList.length - 1; j >= 0; j--) {
 			const m = this.monsterList[j];
 
-			if (m instanceof ShooterMonster) {
+			if (m instanceof BossMonster) {
+                
+                // il avance vers la gauche
+                if (m.x > SERVER_WIDTH - 250) {
+                    m.x -= 3; // Vitesse d'arrivée du boss
+                } 
+                // Puishaut en bas
+                else {
+                    m.y += m.direction.y;
+                    
+                    // Rebond sur les bords haut et bas
+                    if (m.y < 100 || m.y > 620) {
+                        m.direction.y *= -1;
+                    }
+                }
+                
+                // Il peut commencer à tirer même pendant son entrée !
+                m.tryShoot(this);
+                
+            } else if (m instanceof ShooterMonster) {
+
 				// Patern Shooter
 				if (m.x > MUR_INVISIBLE_GAUCHE) {
 					m.x -= 3; //vitesse
@@ -280,37 +301,37 @@ export class GameLoop {
 					const m = this.monsterList[j];
 
 					if (this.checkCollision(b, m)) {
-						this.monsterList.splice(j, 1);
-						this.removeEntityFromGlobals(m);
-						bulletHit = true;
+                        bulletHit = true;
+                        m.hp -= 1;
 
-						const tireur = this.playerList.find(p => p.id === b.ownerId); // on cherche l'origine du tireur pour mettre des points au bon joueur pour le multi
-						if (tireur) {
-							tireur.score += 10; // +10 de score pour l'instant car on a que 1 monstre
-						}
+                        // On vérifie si le monstre est MORT
+                        if (m.hp <= 0) {
+                            this.monsterList.splice(j, 1);
+                            this.removeEntityFromGlobals(m);
 
-						this.monstersKilled++; // +1 kill a chaque monstre tué
+                            // On attribue le score SEULEMENT à la mort du monstre
+                            const tireur = this.playerList.find(p => p.id === b.ownerId); 
+                            if (tireur) {
+                                if (m instanceof BossMonster) {
+                                    tireur.score += 30; // 30 pts pour le Boss
+                                } else if (m instanceof ShooterMonster) {
+                                    tireur.score += 10; // 10 pts pour le Shooter
+                                } else {
+                                    tireur.score += 5;  // 5 pts pour la Mouche (Monster de base)
+                                }
+                            }
 
-						// if (this.currentWave === 1 && this.monstersKilled >= 5) {
-						// 	this.currentWave = 2;
-						// 	this.shooterDelay = 150; // Plus rapide a la vague 2
-						// 	console.log('VAGUE 2 !');
-						// }
+                            this.monstersKilled++; // On compte le kill uniquement à la mort
 
-						// if (this.currentWave === 2 && this.monstersKilled >= 15) {
-						// 	this.currentWave = 3;
-						// 	this.shooterDelay = 60; // Encore plus rapide
-						// 	console.log('VAGUE 3 !');
-						// }
-
-						if (Math.random() < 0.5) {
-							// 20% de change de spawn en tuant un monstre
-							const bonus = new Bonus(m.x, m.y, 'heart');
-							this.bonusList.push(bonus);
-							this.entities.push(bonus);
-						}
-						break;
-					}
+                            // 20% de chance de loot un coeur
+                            if (Math.random() < 0.2) {
+                                const bonus = new Bonus(m.x, m.y, 'heart');
+                                this.bonusList.push(bonus);
+                                this.entities.push(bonus);
+                            }
+                        }
+                        break;
+                    }
 				}
 			}
 			if (bulletHit || b.x > 1350 || b.x < -50 || b.y < -50 || b.y > 770) {
@@ -357,13 +378,20 @@ export class GameLoop {
 				this.currentWave++;
 				this.waveTimer=0;
 				this.killsNeed+=15;
+
+				// Apparition du boss toutes les 5 vagues
+                if (this.currentWave % 5 === 0) {
+                    this.spawnBoss();
+                }
+
 				//on diminue le temps d'apparition
-				this.shooterDelay = Math.max(30, this.shooterDelay-40);
+				this.shooterDelay = Math.max(20, this.shooterDelay-40);
 			}
 
-			//mouche toute les 30 sec
 			this.moucheTimer++;
-			if (this.moucheTimer >= 1000) {
+			//mouche arrive plus vite avec les vagues, mais jamais moins de 200 (3.3 sec)
+			const currentMoucheDelay = Math.max(200, 800 - (this.currentWave * 80));
+			if (this.moucheTimer >= currentMoucheDelay) {
 				//a adapter plus tard
 				this.spawnMoucheCluster();
 				this.moucheTimer = 0;
@@ -371,12 +399,22 @@ export class GameLoop {
 
 			// shooter par rapport a la vague
 			this.shooterTimer++;
+			
 			if (this.shooterTimer >= this.shooterDelay) {
 				this.spawnShooter();
 				this.shooterTimer = 0;
 			}
 		}
 	}
+
+	// Fonction pour faire spawn le boss
+	spawnBoss() {
+        const spawnX = SERVER_WIDTH + 150; // Reste sur la droite
+        const spawnY = 360; // Au milieu verticalement
+        const boss = new BossMonster(spawnX, spawnY, this.currentWave);
+        this.monsterList.push(boss);
+        this.entities.push(boss);
+    }
 
 	update() {
 		this.updatePlayers();

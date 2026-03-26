@@ -10,7 +10,7 @@ export class Monster extends Entity {
 	direction : Vector2D;
 	constructor(x: number, y: number, width: number, height: number) {
 		super(x, y, width, height, 'enemy');
-		this.hp = 3;
+		this.hp = 1;// Les mouches meurent en 1 coup
 		this.speedY = 2 + Math.random() * 2;
 		this.speedX = -(1 + Math.random());
 
