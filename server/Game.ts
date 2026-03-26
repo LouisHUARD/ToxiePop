@@ -21,6 +21,8 @@ export class GameLoop {
 	currentWave: number; // La vague actuelle
 	monstersKilled: number; // Le compteur de kills
 	shooterDelay: number; // Le temps entre chaque monstre
+	waveTimer: number;
+	killsNeed: number;
 
 	constructor() {
 		this.entities = new Array<Entity>();
@@ -33,6 +35,8 @@ export class GameLoop {
 		this.currentWave = 1;
 		this.monstersKilled = 0;
 		this.shooterDelay = 300; // 2 secondes pour commencer
+		this.waveTimer = 0;
+		this.killsNeed = 10;
 	}
 
 	addPlayer(player: Player) {
@@ -64,6 +68,9 @@ export class GameLoop {
 		this.currentWave = 1;
 		this.monstersKilled = 0;
 		this.shooterDelay = 300;
+		this.shooterDelay = 250;
+		this.waveTimer = 0;
+		this.killsNeed = 10;
 	}
 
 	createPlayerBullet(
@@ -284,17 +291,17 @@ export class GameLoop {
 
 						this.monstersKilled++; // +1 kill a chaque monstre tué
 
-						if (this.currentWave === 1 && this.monstersKilled >= 5) {
-							this.currentWave = 2;
-							this.shooterDelay = 150; // Plus rapide a la vague 2
-							console.log('VAGUE 2 !');
-						}
+						// if (this.currentWave === 1 && this.monstersKilled >= 5) {
+						// 	this.currentWave = 2;
+						// 	this.shooterDelay = 150; // Plus rapide a la vague 2
+						// 	console.log('VAGUE 2 !');
+						// }
 
-						if (this.currentWave === 2 && this.monstersKilled >= 15) {
-							this.currentWave = 3;
-							this.shooterDelay = 60; // Encore plus rapide
-							console.log('VAGUE 3 !');
-						}
+						// if (this.currentWave === 2 && this.monstersKilled >= 15) {
+						// 	this.currentWave = 3;
+						// 	this.shooterDelay = 60; // Encore plus rapide
+						// 	console.log('VAGUE 3 !');
+						// }
 
 						if (Math.random() < 0.5) {
 							// 20% de change de spawn en tuant un monstre
@@ -342,6 +349,18 @@ export class GameLoop {
 
 	updateSpawns() {
 		if (this.playerList.length > 0) {
+
+			this.waveTimer++;
+			//si wavetimer est a 30 sec ou que on a tuer le nombre que on voulais
+			if(this.waveTimer>=1800 || this.monstersKilled>=this.killsNeed){
+				console.log("vagne numero"+this.currentWave+" infos : "+ this.monstersKilled+" "+this.waveTimer);
+				this.currentWave++;
+				this.waveTimer=0;
+				this.killsNeed+=15;
+				//on diminue le temps d'apparition
+				this.shooterDelay = Math.max(30, this.shooterDelay-40);
+			}
+
 			//mouche toute les 30 sec
 			this.moucheTimer++;
 			if (this.moucheTimer >= 1000) {
