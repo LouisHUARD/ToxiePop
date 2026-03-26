@@ -7,11 +7,14 @@ import type {
 } from '../../common/fr/univlille/jsae/EventTypes.ts';
 import { Entity } from '../../common/fr/univlille/jsae/Entity.ts';
 import { AssetManager } from './AssetManager.ts';
-import type { MovementManager } from './MovementManager/MovementManager.ts';
 import { KeyMovementManager } from './MovementManager/KeyMovementManager.ts';
 import { MouseMovementManager } from './MovementManager/MouseMovementManager.ts';
 import type { Player } from '../../common/fr/univlille/jsae/Player.ts';
 import { Vector2D } from '../../common/fr/univlille/jsae/Vector2D.ts';
+import type { ScoreEntry } from '../../common/fr/univlille/jsae/EventTypes.ts';
+import { GameSettingsView } from './Views/GameSettingsView.ts';
+import { SettingsManager } from './SettingsManager.ts';
+import type { MovementManager } from './MovementManager/MovementManager.ts';
 
 AssetManager.loadAll();
 
@@ -33,7 +36,9 @@ const profilPseudoInput = document.getElementById(
 	'profil-pseudo-input'
 ) as HTMLInputElement;
 
-//Regrouper en un objet
+const canvas = document.querySelector<HTMLCanvasElement>('.gameCanvas')!,
+	context = canvas.getContext('2d')!;
+
 function updateCharImage() {
 	if (charDisplayLogin) charDisplayLogin.src = characters[globalCharIndex];
 	if (charDisplayProfil) charDisplayProfil.src = characters[globalCharIndex];
@@ -114,24 +119,92 @@ document.getElementById('btn-menu-from-game')?.addEventListener('click', e => {
 	animateAndNavigate(e.currentTarget as HTMLElement, 'view-accueil');
 });
 
+function loadLeaderboard(
+	filter: 'all' | 'weekly' | 'daily',
+	clickedBtnId: string
+) {
+	document
+		.querySelectorAll('.tab-btn')
+		.forEach(btn => btn.classList.remove('active'));
+	const activeBtn = document.getElementById(clickedBtnId);
+	if (activeBtn) activeBtn.classList.add('active');
+	socket.emit('requestFullLeaderboard', filter);
+}
+
+// Les onglets dans le score
+document
+	.getElementById('btn-tab-weekly')
+	?.addEventListener('click', () =>
+		loadLeaderboard('weekly', 'btn-tab-weekly')
+	);
+document
+	.getElementById('btn-tab-all')
+	?.addEventListener('click', () => loadLeaderboard('all', 'btn-tab-all'));
+document
+	.getElementById('btn-tab-daily')
+	?.addEventListener('click', () => loadLeaderboard('daily', 'btn-tab-daily'));
+
+document.getElementById('btn-go-leaderboard')?.addEventListener('click', e => {
+	// All time par default
+	loadLeaderboard('all', 'btn-tab-all');
+	animateAndNavigate(e.currentTarget as HTMLElement, 'view-leaderboard');
+});
+
+document
+	.getElementById('btn-menu-from-leaderboard')
+	?.addEventListener('click', e => {
+		animateAndNavigate(e.currentTarget as HTMLElement, 'view-accueil');
+	});
+
 // let image: HTMLImageElement;
 // AssetManager.loadAll().then(() => (image = AssetManager.getImage('perso0')));
 
-export const socket: Socket<ServerToClientEvents, ClientToServerEvents> = io(
+const settings = document.querySelector('#view-settings')!;
+const kmm = new KeyMovementManager(window);
+const mmm = new MouseMovementManager(canvas);
+const gameSettingsView = new GameSettingsView(settings, kmm, mmm);
+
+SettingsManager.setMovementManager(mmm);
+
+const socket: Socket<ServerToClientEvents, ClientToServerEvents> = io(
 	window.location.hostname + ':8080'
 );
 
-const canvas = document.querySelector<HTMLCanvasElement>('.gameCanvas')!,
-	context = canvas.getContext('2d')!;
+socket.on('sendFullLeaderboard', scores => {
+	const tbody = document.getElementById('leaderboard-tbody');
+	if (tbody) {
+		tbody.innerHTML = scores
+			.map((entry: ScoreEntry, index: number) => {
+				let dateStr = 'Date inconnue';
 
-function resampleCanvas() {
-	canvas.width = canvas.clientWidth;
-	canvas.height = canvas.clientHeight;
-}
+				if (entry.date) {
+					// la date qu'on a dans la BDD est de format 2026-03-24 15:30:00
+					// Mais nous on veut en js le format 2026-03-24T15:30:00Z c'est le format Zulu/UTC
+					// Donc on remplace l'espace par T et on met Z a la fin
+					const safeDate = entry.date.replace(' ', 'T') + 'Z';
+					const dateObj = new Date(safeDate);
+					// fr-FR c'est le format francais jour/mois/année
+					dateStr = dateObj.toLocaleDateString('fr-FR', {
+						day: '2-digit',
+						month: '2-digit',
+						year: 'numeric',
+					});
+				}
+				// on met le toLocaleString('fr-FR') pour avoir 100 000 au lieu de 100000
+				const scoreStr = entry.score.toLocaleString('fr-FR');
 
-let mmm: MouseMovementManager;
-let kmm: KeyMovementManager;
-let movementManager: MovementManager;
+				return `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td>${entry.pseudo}</td>
+                    <td>${scoreStr}</td>
+                    <td>${dateStr}</td>
+                </tr>
+            `;
+			})
+			.join('');
+	}
+});
 
 let entities: Entity[] = new Array<Entity>();
 let player: Player;
@@ -161,21 +234,19 @@ socket.on('sendEntitiesPositions', serverEntites => {
 	}
 });
 
-socket.on('sendPlayerPosition', serverPlayer => {
+socket.on('sendPlayerInfos', serverPlayer => {
 	player = serverPlayer;
 });
 
 socket.on('startRendering', () => {
-	mmm = new MouseMovementManager(canvas);
-	kmm = new KeyMovementManager(window);
-	movementManager = kmm;
 	render();
 });
 
 function movePlayer() {
 	if (!isPlaying) return;
 	if (player != null) {
-		let move = movementManager.getMoveVector(new Vector2D(player.x, player.y));
+		let mmm: MovementManager = SettingsManager.getMovementManager();
+		let move = mmm.getMoveVector(new Vector2D(player.x, player.y));
 		if (!move.isNull()) {
 			socket.emit('playerRequestsMove', move);
 		}
@@ -185,13 +256,37 @@ function movePlayer() {
 setInterval(movePlayer, 1000 / 60);
 const infoGame = document.getElementById('info-game');
 
+// Variables pour faire défiler le fond et donner une impression de mouvement
+let defillement = 0;
+//vitesse de defilement du fond
+const BG_SPEED = 0.5;
+
 function render() {
-	context.clearRect(0, 0, canvas.width, canvas.height);
+	const bgImg = AssetManager.getImage('background');
+
+	if (bgImg) {
+		// On récupère la vraie largeur de l'image
+		const imgWidth = bgImg.width;
+
+		defillement -= BG_SPEED;
+
+		// Si l'image sort totalement à gauche, on la relance
+		if (defillement <= -imgWidth) {
+			defillement = 0;
+		}
+
+		// On dessine l'image
+		context.drawImage(bgImg, defillement, 0, imgWidth, 720);
+		context.drawImage(bgImg, defillement + imgWidth, 0, imgWidth, 720);
+	} else {
+		context.clearRect(0, 0, canvas.width, canvas.height);
+	}
 	// image = AssetManager.getImage(`perso${globalCharIndex}`);
 	console.log(canvas.width);
 	entities.forEach(entity => {
 		renderEntity(entity);
 	});
+
 	if (isPlaying) {
 		if (infoGame) {
 			let affichageCoeurs = '';
@@ -235,7 +330,5 @@ window.addEventListener('keydown', event => {
 });
 
 function initGame() {
-	const canvasResizeObserver = new ResizeObserver(() => resampleCanvas());
-	canvasResizeObserver.observe(canvas);
 	requestAnimationFrame(render);
 }

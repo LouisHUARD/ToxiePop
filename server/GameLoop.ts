@@ -5,6 +5,11 @@ import { Bullet } from '../common/fr/univlille/jsae/Bullet.ts';
 import { Vector2D } from '../common/fr/univlille/jsae/Vector2D.ts';
 import { Bonus } from '../common/fr/univlille/jsae/Bonus.ts';
 import { ShooterMonster } from './ShooterMonster.ts';
+import { saveScore } from './database.ts';
+
+const SERVER_WIDTH = 1280;
+const MUR_INVISIBLE_GAUCHE = (1280 / 2) + 100;
+
 
 export class GameLoop {
 	entities: Array<Entity>;
@@ -12,10 +17,11 @@ export class GameLoop {
 	monsterList: Array<Monster>;
 	bulletList: Array<Bullet>;
 	bonusList: Array<Bonus>;
-	spawnTimer: number;
+	moucheTimer: number;
+	shooterTimer: number;
 	currentWave: number; // La vague actuelle
 	monstersKilled: number; // Le compteur de kills
-	spawnDelay: number; // Le temps entre chaque monstre
+	shooterDelay: number; // Le temps entre chaque monstre
 
 	constructor() {
 		this.entities = new Array<Entity>();
@@ -23,10 +29,11 @@ export class GameLoop {
 		this.monsterList = new Array<Monster>();
 		this.bulletList = new Array<Bullet>();
 		this.bonusList = new Array<Bonus>();
-		this.spawnTimer = 0;
+		this.moucheTimer = 0;//c'est le temps entre chaque vague de mouche
+		this.shooterTimer=0;
 		this.currentWave = 1;
 		this.monstersKilled = 0;
-		this.spawnDelay = 120; // 2 secondes pour commencer
+		this.shooterDelay = 300; // 2 secondes pour commencer
 	}
 
 	addPlayer(player: Player) {
@@ -34,8 +41,8 @@ export class GameLoop {
 		this.entities.push(player);
 	}
 
-	addOnePlayer(id: string) {
-		const player = new Player(id, 50, 50, 100, 100);
+	addOnePlayer(id: string, username:string, sprite:string) {
+		const player = new Player(id,sprite, 50, 50, 100, 100,username);
 		this.entities.push(player);
 		this.playerList.push(player);
 		return player;
@@ -52,54 +59,15 @@ export class GameLoop {
 		this.entities = [];
 		this.bonusList = [];
 
-		this.spawnTimer = 0;
+		this.moucheTimer = 0;
+		this.shooterTimer=0;
 		this.currentWave = 1;
 		this.monstersKilled = 0;
-		this.spawnDelay = 120;
+		this.shooterDelay = 300;
+
 	}
 
-	spawnMonster() {
-		// On définit la position de spawn (toujours à droite)
-		const spawnX = 1350;
-		const spawnY = 50 + Math.random() * 620;
 
-		let monstre: Monster;
-
-		if (this.currentWave === 1) {
-			// Vague 1 : 100% de monstres normaux
-			monstre = new Monster(spawnX, spawnY, 50, 50);
-		} else {
-			// Vague 2+ : On fait un mix (50% de chance pour chaque)
-			if (Math.random() < 0.5) {
-				monstre = new Monster(spawnX, spawnY, 50, 50);
-			} else {
-				monstre = new ShooterMonster(spawnX, spawnY);
-			}
-		}
-
-		this.monsterList.push(monstre);
-		this.entities.push(monstre);
-	}
-
-	playerShoot(playerId?: string) {
-		if (this.playerList.length === 0) return;
-		let player = this.playerList[0];
-		const test = this.playerList.find(p => p.id === playerId);
-		if (test) {
-			player = test;
-		}
-
-		if (player.hp <= 2) {
-			// si on a 1 ou 2 coeur on tir normal
-			this.shootLevel1(player);
-		} else if (player.hp === 3) {
-			// si on a 3 coeur on tir 3 balles
-			this.shootLevel2(player);
-		} else if (player.hp >= 4) {
-			// si on a 4 coeur on tir 6 balles
-			this.shootLevel3(player);
-		}
-	}
 
 	createPlayerBullet(
 		player: Player,
@@ -173,17 +141,92 @@ export class GameLoop {
 		});
 	}
 
+
+	playerShoot(playerId?: string) {
+		if (this.playerList.length === 0) return;
+		let player = this.playerList[0];
+		const test = this.playerList.find(p => p.id === playerId);
+		if (test) {
+			player = test;
+		}
+
+		if (player.hp <= 2) {
+			// si on a 1 ou 2 coeur on tir normal
+			this.shootLevel1(player);
+		} else if (player.hp === 3) {
+			// si on a 3 coeur on tir 3 balles
+			this.shootLevel2(player);
+		} else if (player.hp >= 4) {
+			// si on a 4 coeur on tir 6 balles
+			this.shootLevel3(player);
+		}
+	}
+
+spawnMoucheCluster() {
+        // Entre 3 et 6 mouches
+        const nbMouches = Math.floor(Math.random() * 4) + 3; 
+        
+        // La vitesse de tout le groupe
+        const sharedSpeedY = 1 + Math.random() * 1.5;
+        const sharedSpeedX = -(2 + Math.random() * 2);
+
+        // On calcule le Y premier
+        const baseY = 50 + Math.random() * 250; 
+
+        for (let i = 0; i < nbMouches; i++) {
+            const ecart = i * 30; 
+            
+            // On calcule leur position de départ 
+            const spawnX = SERVER_WIDTH - (sharedSpeedX * ecart); //a chager
+            const spawnY = baseY - (sharedSpeedY * ecart);
+
+            const monstre = new Monster(spawnX, spawnY, 50, 50);
+            
+            monstre.speedX = sharedSpeedX;
+            monstre.speedY = sharedSpeedY;
+            monstre.direction = new Vector2D(sharedSpeedX, sharedSpeedY);
+
+            this.monsterList.push(monstre);
+            this.entities.push(monstre);
+        }
+    }
+
+	
+
+    spawnShooter() {
+        // Le tireur spawn tout seul sur le bord droit, n'importe où en hauteur
+        const spawnX = SERVER_WIDTH;
+        const spawnY = 50 + Math.random() * 600; 
+        
+        const shooter = new ShooterMonster(spawnX, spawnY);
+        this.monsterList.push(shooter);
+        this.entities.push(shooter);
+    }
+
 	updateMonsters() {
 		for (let j = this.monsterList.length - 1; j >= 0; j--) {
 			const m = this.monsterList[j];
 
-			if (m.x > 640) m.x -= m.speedX; // mur invisible
-			m.y += Math.sin(Date.now() / 300 + m.patern) * 2;
+			if (m instanceof ShooterMonster) {
+                // Patern Shooter
+                if (m.x > MUR_INVISIBLE_GAUCHE) {
+                    m.x -= 3; //vitesse
+                }
+                m.tryShoot(this); 
+            } 
+            else {
+                m.y += m.direction.y; 
 
-			// On vérifie si c'est bien un ShooterMonster avant de l'appeler
-			if (m instanceof ShooterMonster && m.x <= 1280) {
-				m.tryShoot(this);
-			}
+                m.x+=m.direction.x;
+            }
+
+            // Destruction s'ils sortent en bas
+            if (m.y > 1000 || m.x<-100) {
+                this.monsterList.splice(j, 1);
+                this.removeEntityFromGlobals(m);
+                continue;
+            }
+
 
 			let monsterDied = false;
 
@@ -195,6 +238,7 @@ export class GameLoop {
 					monsterDied = true;
 					if (p.hp <= 0) {
 						// on meurt seulement si on a 0 hp
+						saveScore(p.username, p.score);
 						this.playerList.splice(pIndex, 1);
 						this.removeEntityFromGlobals(p);
 					}
@@ -250,13 +294,13 @@ export class GameLoop {
 
 						if (this.currentWave === 1 && this.monstersKilled >= 5) {
 							this.currentWave = 2;
-							this.spawnDelay = 90; // Plus rapide a la vague 2
+							this.shooterDelay = 150; // Plus rapide a la vague 2
 							console.log('VAGUE 2 !');
 						}
 
 						if (this.currentWave === 2 && this.monstersKilled >= 15) {
 							this.currentWave = 3;
-							this.spawnDelay = 60; // Encore plus rapide
+							this.shooterDelay = 60; // Encore plus rapide
 							console.log('VAGUE 3 !');
 						}
 
@@ -306,12 +350,18 @@ export class GameLoop {
 
 	updateSpawns() {
 		if (this.playerList.length > 0) {
-			this.spawnTimer++;
+			//mouche toute les 30 sec
+			this.moucheTimer++;
+            if (this.moucheTimer >= 1000) {//a adapter plus tard
+                this.spawnMoucheCluster();
+                this.moucheTimer = 0;
+            }
 
-			// On utilise spawnDelay au lieu de 120 !
-			if (this.spawnTimer >= this.spawnDelay) {
-				this.spawnMonster();
-				this.spawnTimer = 0;
+			// shooter par rapport a la vague
+			this.shooterTimer++;
+			if (this.shooterTimer >= this.shooterDelay) {
+				this.spawnShooter();
+				this.shooterTimer = 0;
 			}
 		}
 	}

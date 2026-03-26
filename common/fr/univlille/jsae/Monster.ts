@@ -1,14 +1,19 @@
 import { Entity } from './Entity.ts';
+import {Vector2D} from './Vector2D.ts';
 
 export class Monster extends Entity {
 	hp: number;
 	speedX: number;
-	patern: number;
+	speedY: number;
 
+//	patern: number;
+	direction : Vector2D;
 	constructor(x: number, y: number, width: number, height: number) {
 		super(x, y, width, height, 'enemy');
 		this.hp = 3;
-		this.speedX = 2 + Math.random() * 2;
-		this.patern = Math.random() * 100;
+		this.speedY = 2 + Math.random() * 2;
+		this.speedX = -(1 + Math.random());
+
+		this.direction = new Vector2D(this.speedX, this.speedY);
 	}
 }

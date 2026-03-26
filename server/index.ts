@@ -14,6 +14,7 @@ import { GameLoop } from './GameLoop.ts';
 import { Player } from '../common/fr/univlille/jsae/Player.ts';
 import type { Vector2D } from '../common/fr/univlille/jsae/Vector2D.ts';
 import { MovementManager } from './MovementCalculator.ts';
+import { getTopScores } from './database.ts';
 
 const canvas_width = 1280;
 const canvas_height = 720;
@@ -66,6 +67,15 @@ io.on('connection', socket => {
 		socket.emit('sendPlayerInfos', player);
 	});
 
+	// on veut le classement
+	socket.on('requestFullLeaderboard', (filter) => {
+        getTopScores(filter,(err, rows) => {
+            if (!err) {
+                socket.emit('sendFullLeaderboard', rows);
+            }
+        });
+    });
+	
 	// Le joueur veut bouger
 	socket.on('playerRequestsMove', (sentMove: Vector2D) => {
 		if (player) {

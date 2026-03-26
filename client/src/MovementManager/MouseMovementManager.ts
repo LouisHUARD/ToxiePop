@@ -1,8 +1,6 @@
 import { Vector2D } from '../../../common/fr/univlille/jsae/Vector2D.ts';
 import type { MovementManager } from './MovementManager.ts';
 
-import { socket } from '../main.ts';
-
 //https://stackoverflow.com/questions/75214983/why-is-my-drawing-canvas-offset-within-the-page
 
 export class MouseMovementManager implements MovementManager {
@@ -19,9 +17,6 @@ export class MouseMovementManager implements MovementManager {
 		this.canvas = canvas;
 		canvas.addEventListener('mousemove', (event: MouseEvent) => {
 			this.handleMouseMoveOnCanvas(event);
-		});
-		canvas.addEventListener('click', () => {
-			socket.emit('playerShoots');
 		});
 	}
 
