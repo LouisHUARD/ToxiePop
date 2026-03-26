@@ -9,12 +9,14 @@ export class BossMonster extends Monster {
 
     constructor(x: number, y: number, currentWave: number) {
         super(x, y, 150, 150); 
-        this.sprite_name = 'monster'; 
+        this.sprite_name = 'boss'; 
+        this.totalFrames = 4;
         this.hp = 40 + (currentWave * 5); 
         this.shootTimer = 0; 
         this.direction = new Vector2D(0, 4); 
         // Un délai de tir de départ entre 20 et 50 frames
         this.nextShootDelay = 20 + (Math.random() * 30);
+
     }
 
     tryShoot(gameLoop: GameLoop) {

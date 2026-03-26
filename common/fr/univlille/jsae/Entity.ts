@@ -10,6 +10,11 @@ export class Entity {
 	velocity: Vector2D;
 
 	sprite_name: string;
+	currentFrame: number; // L'image actuelle (de 0 à totalFrames-1)
+    totalFrames: number;   // Le nombre total d'images dans l'animation
+	animationCounter: number; // Chrono interne pour faire avancer l'animation
+    animationSpeed: number;  // Combien de frames de jeu on attend avant de changer d'image
+
 
 	constructor(
 		x: number,
@@ -24,6 +29,11 @@ export class Entity {
 		this.height = height;
 		this.velocity = new Vector2D(0, 0);
 		this.sprite_name = sprite_name;
+		this.currentFrame = 0;
+        this.totalFrames = 1; // Par défaut, 1 seule frame (pas d'animation)
+		this.animationCounter = 0;
+		this.animationSpeed = 5; // Par défaut, on change d'image toutes les 5 frames de jeu
+
 	}
 
 	move() {

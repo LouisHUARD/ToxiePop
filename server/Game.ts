@@ -25,6 +25,8 @@ export class GameLoop {
 	waveTimer: number;
 	killsNeed: number;
 
+	animationCounter: number;
+
 	constructor() {
 		this.entities = new Array<Entity>();
 		this.playerList = new Array<Player>();
@@ -38,6 +40,8 @@ export class GameLoop {
 		this.shooterDelay = 300; // 2 secondes pour commencer
 		this.waveTimer = 0;
 		this.killsNeed = 10;
+
+		this.animationCounter = 0;
 	}
 
 	addPlayer(player: Player) {
@@ -46,12 +50,42 @@ export class GameLoop {
 		return player;
 	}
 
-	addOnePlayer(id: string, username: string, sprite: string) {
-		const player = new Player(id, sprite, 50, 50, 100, 100, username);
-		this.entities.push(player);
-		this.playerList.push(player);
-		return player;
-	}
+
+    addOnePlayer(id: string, username: string, sprite_received: string) {
+        //configuration par défaut
+        let correct_spritesheet_name = 'perso0'; 
+        let frames = 1;                         
+        let speed = 10;                         
+
+        switch(sprite_received) {
+            case 'perso0': 
+                correct_spritesheet_name = 'toxie';
+                frames = 4; 
+                speed = 6;
+                break;
+            case 'perso1':
+                correct_spritesheet_name = 'toxie2';
+                frames = 4; 
+                speed = 6;
+                break;
+            case 'perso2':
+                correct_spritesheet_name = 'toxie3';
+                frames = 4;
+                speed = 6;
+                break;
+        }
+
+        // On crée le joueur avec le  nom de spritesheet
+        const player = new Player(id, correct_spritesheet_name, 50, 50, 100, 100, username);
+
+        // configure animation SPÉCIFIQUE
+        player.totalFrames = frames;
+        player.animationSpeed = speed;
+
+        this.entities.push(player);
+        this.playerList.push(player);
+        return player;
+    }
 
 	removePlayer() {
 		this.monsterList = [];
@@ -206,8 +240,11 @@ export class GameLoop {
 	}
 
 	updateMonsters() {
+
+
 		for (let j = this.monsterList.length - 1; j >= 0; j--) {
 			const m = this.monsterList[j];
+
 
 			if (m instanceof BossMonster) {
                 
@@ -414,11 +451,30 @@ export class GameLoop {
         this.entities.push(boss);
     }
 
+updateAnimations() {
+        // On avance le compteur d'animation
+        this.animationCounter++;
+
+        // Pour chaque entité qui a une animation (totalFrames > 1), on met à jour sa frame actuelle
+        this.entities.forEach(e => {
+            if (e.totalFrames && e.totalFrames > 1) {
+                
+                const speed = e.animationSpeed || 10;
+                
+				// Math.floor() coupe tout ce qu'il y a après la virgule pour forcer le nbr à l'entier inférieur (ex: 3.9 devient 3).
+                // On calcule la frame actuelle en fonction du compteur d'animation et de la vitesse d'animation
+                e.currentFrame = Math.floor(this.animationCounter / speed) % e.totalFrames;
+            }
+        });
+    }
+
+
 	update() {
 		this.updatePlayers();
 		this.updateMonsters();
 		this.updateBullets();
 		this.updateBonuses();
 		this.updateSpawns();
+		this.updateAnimations();
 	}
 }

@@ -45,9 +45,7 @@ io.on('connection', socket => {
 			gameLoop = new GameLoop();
 		}
 
-		player = gameLoop.addPlayer(
-			new Player(socket.id, sprite, 50, 50, 100, 100, username)
-		);
+		player = gameLoop.addOnePlayer(socket.id, username, sprite);
 
 		socket.emit('startRendering');
 	});

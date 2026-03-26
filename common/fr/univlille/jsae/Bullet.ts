@@ -6,8 +6,9 @@ export class Bullet extends Entity {
 	ownerId: string;
 
 	constructor(x: number, y: number, velocity: Vector2D, ownerId: string) {
-		super(x, y, 24, 12, 'bullet1');
+		super(x, y, 48, 24, 'bullet1');
 		this.velocity = velocity;
 		this.ownerId = ownerId;
+		this.totalFrames = 1; 
 	}
 }

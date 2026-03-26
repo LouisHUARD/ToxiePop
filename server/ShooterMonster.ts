@@ -12,7 +12,8 @@ export class ShooterMonster extends Monster {
         super(x, y, 70, 70);
 
         this.sprite_name = 'monster';
-        this.hp = 2 + Math.floor(currentWave / 2);
+		this.totalFrames = 4;
+        this.hp = 2 + (currentWave * 0.5); 
         this.speedX = -3;// Il avance vers la gauche
         this.speedY = (Math.random() * 4) - 2;
         

@@ -307,20 +307,51 @@ function render() {
 	requestAnimationFrame(render);
 }
 
+
 function renderEntity(entity: Entity) {
-	const img = AssetManager.getImage(entity.sprite_name);
-	const topLeftX = entity.x - entity.width / 2;
-	const topLeftY = entity.y - entity.height / 2;
-	context.drawImage(img, topLeftX, topLeftY, entity.width, entity.height);
-	drawHitBox(entity);
+    const spritesheet = AssetManager.getImage(entity.sprite_name);
+
+	// On considère que les coordonnées d'une entité correspondent à son centre, donc on calcule les coordonnées du coin supérieur gauche pour le dessin
+    const topLeftX = entity.x - entity.width / 2;
+    const topLeftY = entity.y - entity.height / 2;
+
+    //Si l'image n'est pas chargée
+    if (!spritesheet) {
+        drawHitBox(entity);
+        return; 
+    }
+
+	// on recupère le nombre de frames et la frame actuelle de l'entité
+    const frames = entity.totalFrames || 1;
+    const current = entity.currentFrame || 0;
+
+    if (frames === 1) {
+        // Dessin classique
+        context.drawImage(spritesheet, topLeftX, topLeftY, entity.width, entity.height);
+    } else {
+        // Dessin de l'animation
+        const frameWidth = spritesheet.width / frames;
+        const frameHeight = spritesheet.height;
+        const srcX = current * frameWidth;
+
+        context.drawImage(
+            spritesheet, 
+            srcX, 0,                   
+            frameWidth, frameHeight,    
+            topLeftX, topLeftY,         
+            entity.width, entity.height  
+        );
+    }
+
+    drawHitBox(entity);
 }
 
 function drawHitBox(entity: Entity) {
-	const topLeftX = entity.x - entity.width / 2;
-	const topLeftY = entity.y - entity.height / 2;
-	context.strokeRect(topLeftX, topLeftY, entity.width, entity.height);
+    const topLeftX = entity.x - entity.width / 2;
+    const topLeftY = entity.y - entity.height / 2;
+    
+    context.strokeRect(topLeftX, topLeftY, entity.width, entity.height);
 }
-
 window.addEventListener('keydown', event => {
 	if (!isPlaying || event.repeat) return; //le event.repeat empeche de tirer un laser en restant appuyé sur espace
 
