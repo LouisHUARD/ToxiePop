@@ -44,19 +44,26 @@ function updateCharImage() {
 	if (charDisplayProfil) charDisplayProfil.src = characters[globalCharIndex];
 }
 
+// bouton fleche droite dans login 
 document.getElementById('btn-next-login')?.addEventListener('click', () => {
 	globalCharIndex = (globalCharIndex + 1) % characters.length;
 	updateCharImage();
 });
+
+// bouton fleche gauche dans login 
 document.getElementById('btn-prev-login')?.addEventListener('click', () => {
 	globalCharIndex =
 		(globalCharIndex - 1 + characters.length) % characters.length;
 	updateCharImage();
 });
+
+// bouton fleche droite dans profil 
 document.getElementById('btn-next-profil')?.addEventListener('click', () => {
 	globalCharIndex = (globalCharIndex + 1) % characters.length;
 	updateCharImage();
 });
+
+// bouton fleche gauche dans profil 
 document.getElementById('btn-prev-profil')?.addEventListener('click', () => {
 	globalCharIndex =
 		(globalCharIndex - 1 + characters.length) % characters.length;
@@ -80,16 +87,19 @@ export function animateAndNavigate(
 	}, 300);
 }
 
+// bouton continuer dans le login
 document.getElementById('btn-continue')?.addEventListener('click', e => {
 	if (inputPseudo.value.trim() !== '') globalPseudo = inputPseudo.value;
 	animateAndNavigate(e.currentTarget as HTMLElement, 'view-accueil');
 });
 
+// bouton profil dans l'accueil
 document.getElementById('btn-profil')?.addEventListener('click', e => {
 	profilPseudoInput.value = globalPseudo;
 	animateAndNavigate(e.currentTarget as HTMLElement, 'view-profil');
 });
 
+// bouton valider et retour dans le profil
 document.getElementById('btn-profile-menu')?.addEventListener('click', e => {
 	if (profilPseudoInput.value.trim() !== '')
 		globalPseudo = profilPseudoInput.value;
@@ -99,6 +109,7 @@ document.getElementById('btn-profile-menu')?.addEventListener('click', e => {
 let isPlaying = false;
 let hasSpawned = false; // le hasSpawned est la car j'avais un soucis pour l'affichage du gameOver
 
+// bouton solo dans l'accueil
 document.getElementById('btn-solo')?.addEventListener('click', e => {
 	isPlaying = true;
 	hasSpawned = false;
@@ -106,19 +117,45 @@ document.getElementById('btn-solo')?.addEventListener('click', e => {
 	animateAndNavigate(e.currentTarget as HTMLElement, 'view-game', initGame);
 });
 
+// bouton multi dans l'accueil
+document.getElementById('btn-multi')?.addEventListener('click', e => {
+    socket.emit('requestRooms'); // On demande les rooms au serveur
+    animateAndNavigate(e.currentTarget as HTMLElement, 'view-multi');
+});
+
+// bouton menu dans le multi
+document.getElementById('btn-menu-from-multi')?.addEventListener('click', e => {
+    animateAndNavigate(e.currentTarget as HTMLElement, 'view-accueil');
+});
+
+// bouton creer room dans multi
+document.getElementById('btn-create-room')?.addEventListener('click', e => {
+    // On demande le nombre de joueurs max
+    const max = prompt("Combien de joueurs maximum ?", "4"); // une petite fenêtre s'affiche et on répond
+    if (max) {
+        isPlaying = true;
+        hasSpawned = false;
+        socket.emit('createRoom', globalPseudo, 'perso' + globalCharIndex, parseInt(max));
+        animateAndNavigate(e.currentTarget as HTMLElement, 'view-game', initGame);
+    }
+});
+
+// bouton rejouer
 document.getElementById('btn-replay')?.addEventListener('click', e => {
 	isPlaying = true;
 	hasSpawned = false;
-	socket.emit('restartGame');
+	socket.emit('restartGame',globalPseudo, 'perso' + globalCharIndex);
 	animateAndNavigate(e.currentTarget as HTMLElement, 'view-game');
 });
 
+// bouton menu dans le game over
 document.getElementById('btn-menu-from-game')?.addEventListener('click', e => {
 	isPlaying = false; // On bloque les actions du joueur
-	socket.emit('leaveGame'); // On envoie que on a quitté le jeu
+	socket.emit('leaveGame'); // On envoie qu'on a quitté le jeu
 	animateAndNavigate(e.currentTarget as HTMLElement, 'view-accueil');
 });
 
+// bouton paramètre dans l'accueil
 document.querySelector('#btn-go-settings')!.addEventListener('click', event => {
 	isPlaying = false;
 	animateAndNavigate(event.currentTarget as HTMLElement, 'view-settings');
@@ -155,6 +192,7 @@ document.getElementById('btn-go-leaderboard')?.addEventListener('click', e => {
 	animateAndNavigate(e.currentTarget as HTMLElement, 'view-leaderboard');
 });
 
+// bouton classement dans l'accueil
 document
 	.getElementById('btn-menu-from-leaderboard')
 	?.addEventListener('click', e => {
@@ -211,6 +249,53 @@ socket.on('sendFullLeaderboard', scores => {
 	}
 });
 
+
+// met à jour la liste des rooms disponibles et gère si on la rejoint
+socket.on('updateRoomsList', (rooms) => {
+    const container = document.getElementById('rooms-list');
+    if (!container) return;
+    
+    container.innerHTML = ''; // On vide l'ancienne liste
+
+    rooms.forEach(room => {
+        const roomDiv = document.createElement('div');
+        roomDiv.className = 'room-card';
+		const isFull = room.currentPlayers >= room.maxPlayers; // si la partie est full
+		let statusText;
+		if(isFull){
+			statusText = `<span>COMPLET</span>`; // on affiche complet si elle est full
+		}
+		else{
+			statusText = `${room.currentPlayers} / ${room.maxPlayers} JOUEURS`; // sinon on affiche le nombre de joueur en parti/NbMaxJoueur
+		}
+        roomDiv.innerHTML = `
+            <h3>ROOM DE<br>${room.creatorName}</h3>
+            <p>${statusText}</p>
+            <img src="${room.sprite}" alt="Sprite" width="80">
+        `; // création du html de l'affichage de la liste de room
+        
+		if (isFull) {
+            roomDiv.style.filter = "grayscale(100%)"; // On met la carte en noir et blanc
+            roomDiv.style.opacity = "0.5";           // On la rend un peu transparente
+            roomDiv.style.cursor = "not-allowed";    // On met un curseur "interdit"
+        }
+
+        roomDiv.onclick = () => { // au click sur la room
+			if (isFull) {
+                alert("Cette room est déjà pleine !"); // envoie une alerte si on veut rejoindre une game full
+                return;
+            }
+            isPlaying = true;
+            hasSpawned = false;
+            socket.emit('joinRoom', room.roomId, globalPseudo, 'perso' + globalCharIndex);
+            navigateTo('view-game');
+            initGame();
+        };
+        
+        container.appendChild(roomDiv);
+    });
+});
+
 let entities: Entity[] = new Array<Entity>();
 let player: Player;
 let currentScore = 0;
@@ -233,11 +318,16 @@ socket.on('sendEntitiesPositions', (serverEntites, playerList) => {
 				scoreHTML.innerText = `SCORE : ${currentScore}`;
 			}
 		} else if (hasSpawned) {
-			isPlaying = false;
-			hasSpawned = false;
-			navigateTo('view-game-over');
+			hp = 0; // au lieu de faire la gameOver on met les hp à 0 comme si il est spectateur
 		}
 	}
+});
+
+
+socket.on('gameOver', () => { // c'est la vrai game over qui était gerer au dessus avant dans sendEntitiesPositions
+    isPlaying = false; 
+    hasSpawned = false;
+    navigateTo('view-game-over'); 
 });
 
 socket.on('startRendering', () => {

@@ -98,6 +98,7 @@ body {
 .btn-solo { top: 20px; left: 20%; }
 .btn-profil { top: -20px; right: 15%; }
 .btn-leaderboard { top: 120px; right: 15%; }
+.btn-multi { top: 160px; left: 20%; }
 
 #view-game-over .title { color: #ff4d4d; -webkit-text-stroke: 2px #4a0000; }
 .score-display { font-size: 2.5rem; color: #fff; text-shadow: 2px 2px 0 #000; }
@@ -249,4 +250,37 @@ canvas{
 #view-settings button.saveButton:hover{
     transition: ease 0.5s;
     background-color: greenyellow;
+}
+
+
+.rooms-container {
+    display: flex;
+    gap: 20px;
+    overflow-x: auto;
+    padding: 20px;
+    max-width: 800px;
+}
+
+.room-card {
+    background: rgba(173, 216, 230, 0.8);
+    border: 4px solid #b0c4de;
+    border-radius: 20px;
+    padding: 20px;
+    text-align: center;
+    cursor: pointer;
+    min-width: 200px;
+    transition: transform 0.2s;
+    color: black;
+    font-weight: bold;
+}
+
+.room-card:hover {
+    transform: scale(1.05);
+    border-color: white;
+}
+
+
+#view-multi .logo { 
+    width: 300px; 
+    margin-bottom: 20px; 
 }

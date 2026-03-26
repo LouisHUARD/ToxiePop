@@ -24,6 +24,7 @@ export class GameLoop {
 	shooterDelay: number; // Le temps entre chaque monstre
 	waveTimer: number;
 	killsNeed: number;
+	isGameOver: boolean; // Pour savoir si tous les joueurs sont morts
 
 	animationCounter: number;
 
@@ -42,6 +43,7 @@ export class GameLoop {
 		this.killsNeed = 10;
 
 		this.animationCounter = 0;
+		this.isGameOver = false;
 	}
 
 	addPlayer(player: Player) {
@@ -106,6 +108,7 @@ export class GameLoop {
 		this.shooterDelay = 250;
 		this.waveTimer = 0;
 		this.killsNeed = 10;
+		this.isGameOver = false;
 	}
 
 	createPlayerBullet(
@@ -175,10 +178,10 @@ export class GameLoop {
 	}
 
 	updatePlayers() {
-		this.playerList.forEach(player => {
-			player.move();
-		});
-	}
+        this.playerList.forEach(player => {
+            if (player.hp > 0) player.move();
+        });
+    }
 
 	playerShoot(playerId?: string) {
 		if (this.playerList.length === 0) return;
@@ -239,6 +242,13 @@ export class GameLoop {
 		this.entities.push(shooter);
 	}
 
+	// savoir si il reste des gens avec des pv en partie
+	gameOver(){
+        if (this.playerList.every(p => p.hp <= 0)) {
+            this.isGameOver = true;
+        }
+    }
+
 	updateMonsters() {
 
 
@@ -288,17 +298,16 @@ export class GameLoop {
 			for (let pIndex = this.playerList.length - 1; pIndex >= 0; pIndex--) {
 				const p = this.playerList[pIndex];
 
-				if (this.checkCollision(p, m)) {
-					p.hp -= 1;
-					monsterDied = true;
-					if (p.hp <= 0) {
-						// on meurt seulement si on a 0 hp
-						saveScore(p.username, p.score);
-						this.playerList.splice(pIndex, 1);
-						this.removeEntityFromGlobals(p);
-					}
-					break;
-				}
+				if (p.hp > 0 && this.checkCollision(p, m)) {
+                    p.hp -= 1;
+                    monsterDied = true;
+                    if (p.hp <= 0) {
+                        saveScore(p.username, p.score);
+                        this.removeEntityFromGlobals(p);
+                        this.gameOver(); 
+                    }
+                    break;
+                }
 			}
 
 			if (monsterDied) {
@@ -320,16 +329,15 @@ export class GameLoop {
 			if (b.ownerId === 'monster') {
 				for (let pIndex = this.playerList.length - 1; pIndex >= 0; pIndex--) {
 					const p = this.playerList[pIndex];
-					if (this.checkCollision(b, p)) {
-						p.hp -= 1;
-						bulletHit = true;
-
-						if (p.hp <= 0) {
-							this.playerList.splice(pIndex, 1);
-							this.removeEntityFromGlobals(p);
-						}
-						break;
-					}
+                    if (p.hp > 0 && this.checkCollision(b, p)) {
+                        p.hp -= 1;
+                        bulletHit = true;
+                        if (p.hp <= 0) {
+                            this.removeEntityFromGlobals(p);
+                            this.gameOver(); 
+                        }
+                        break;
+                    }
 				}
 			} else {
 				for (let j = this.monsterList.length - 1; j >= 0; j--) {
@@ -385,15 +393,14 @@ export class GameLoop {
 			let collected = false;
 
 			for (let p of this.playerList) {
-				// pour tous les joueurs dans la liste pour l'instant on en a que 1 parce que ya que solo mais pour plus tard c'est mieux
-				if (this.checkCollision(p, bonus)) {
-					if (p.hp < 4) {
-						p.hp += 1;
-					}
-					collected = true;
-					break;
-				}
-			}
+                if (p.hp > 0 && this.checkCollision(p, bonus)) {
+                    if (p.hp < 4) {
+                        p.hp += 1;
+                    }
+                    collected = true;
+                    break;
+                }
+            }
 
 			if (collected || bonus.x < -50) {
 				// on supp le bonus de la map
