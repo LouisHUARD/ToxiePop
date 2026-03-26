@@ -4,16 +4,15 @@ import type { Vector2D } from './Vector2D.ts';
 
 // l'interface pour les scores
 export interface ScoreEntry {
-    pseudo: string;
-    score: number;
-    date: string;
+	pseudo: string;
+	score: number;
+	date: string;
 }
 
 export interface ServerToClientEvents {
-	sendEntitiesPositions: (entities: Entity[]) => void;
-	sendPlayerPosition: (player: Player) => void;
+	sendEntitiesPositions: (entities: Entity[], playerList: Player[]) => void;
 	startRendering: () => void;
-	updateLeaderboard: (leaderboard: { pseudo: string, score: number }[]) => void;
+	updateLeaderboard: (leaderboard: { pseudo: string; score: number }[]) => void;
 	sendFullLeaderboard: (scores: ScoreEntry[]) => void;
 }
 

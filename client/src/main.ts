@@ -65,7 +65,7 @@ document.getElementById('btn-prev-profil')?.addEventListener('click', () => {
 //
 
 //Regrouper ?
-function animateAndNavigate(
+export function animateAndNavigate(
 	buttonElement: HTMLElement,
 	viewId: string,
 	callback: Function | null = null
@@ -119,6 +119,11 @@ document.getElementById('btn-menu-from-game')?.addEventListener('click', e => {
 	animateAndNavigate(e.currentTarget as HTMLElement, 'view-accueil');
 });
 
+document.querySelector('#btn-go-settings')!.addEventListener('click', event => {
+	isPlaying = false;
+	animateAndNavigate(event.currentTarget as HTMLElement, 'view-settings');
+});
+
 function loadLeaderboard(
 	filter: 'all' | 'weekly' | 'daily',
 	clickedBtnId: string
@@ -164,7 +169,7 @@ const kmm = new KeyMovementManager(window);
 const mmm = new MouseMovementManager(canvas);
 const gameSettingsView = new GameSettingsView(settings, kmm, mmm);
 
-SettingsManager.setMovementManager(mmm);
+SettingsManager.setMovementManager(kmm);
 
 const socket: Socket<ServerToClientEvents, ClientToServerEvents> = io(
 	window.location.hostname + ':8080'
@@ -211,19 +216,20 @@ let player: Player;
 let currentScore = 0;
 let hp = 1;
 
-socket.on('sendEntitiesPositions', serverEntites => {
+socket.on('sendEntitiesPositions', (serverEntites, playerList) => {
 	entities = serverEntites;
 
-	if (isPlaying && player) {
-		const myPlayer = entities.find(e => e.id === player.id) as Player;
+	if (isPlaying) {
+		let playerReceived = playerList.find(p => p.id === socket.id);
 
-		if (myPlayer) {
-			currentScore = myPlayer.score;
-			hp = myPlayer.hp;
+		if (playerReceived) {
+			player = playerReceived;
+			currentScore = player.score;
+			hp = player.hp;
 			hasSpawned = true;
 
 			const scoreHTML = document.getElementById('game-over-score');
-			if (scoreHTML && myPlayer.score !== undefined) {
+			if (scoreHTML && player.score !== undefined) {
 				scoreHTML.innerText = `SCORE : ${currentScore}`;
 			}
 		} else if (hasSpawned) {
@@ -234,10 +240,6 @@ socket.on('sendEntitiesPositions', serverEntites => {
 	}
 });
 
-socket.on('sendPlayerInfos', serverPlayer => {
-	player = serverPlayer;
-});
-
 socket.on('startRendering', () => {
 	render();
 });
@@ -245,8 +247,8 @@ socket.on('startRendering', () => {
 function movePlayer() {
 	if (!isPlaying) return;
 	if (player != null) {
-		let mmm: MovementManager = SettingsManager.getMovementManager();
-		let move = mmm.getMoveVector(new Vector2D(player.x, player.y));
+		let mm: MovementManager = SettingsManager.getMovementManager();
+		let move = mm.getMoveVector(new Vector2D(player.x, player.y));
 		if (!move.isNull()) {
 			socket.emit('playerRequestsMove', move);
 		}
@@ -282,7 +284,6 @@ function render() {
 		context.clearRect(0, 0, canvas.width, canvas.height);
 	}
 	// image = AssetManager.getImage(`perso${globalCharIndex}`);
-	console.log(canvas.width);
 	entities.forEach(entity => {
 		renderEntity(entity);
 	});
