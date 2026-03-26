@@ -144,7 +144,7 @@ document.getElementById('btn-create-room')?.addEventListener('click', e => {
 document.getElementById('btn-replay')?.addEventListener('click', e => {
 	isPlaying = true;
 	hasSpawned = false;
-	socket.emit('restartGame');
+	socket.emit('restartGame',globalPseudo, 'perso' + globalCharIndex);
 	animateAndNavigate(e.currentTarget as HTMLElement, 'view-game');
 });
 
@@ -247,6 +247,53 @@ socket.on('sendFullLeaderboard', scores => {
 			})
 			.join('');
 	}
+});
+
+
+// met à jour la liste des rooms disponibles et gère si on la rejoint
+socket.on('updateRoomsList', (rooms) => {
+    const container = document.getElementById('rooms-list');
+    if (!container) return;
+    
+    container.innerHTML = ''; // On vide l'ancienne liste
+
+    rooms.forEach(room => {
+        const roomDiv = document.createElement('div');
+        roomDiv.className = 'room-card';
+		const isFull = room.currentPlayers >= room.maxPlayers; // si la partie est full
+		let statusText;
+		if(isFull){
+			statusText = `<span>COMPLET</span>`; // on affiche complet si elle est full
+		}
+		else{
+			statusText = `${room.currentPlayers} / ${room.maxPlayers} JOUEURS`; // sinon on affiche le nombre de joueur en parti/NbMaxJoueur
+		}
+        roomDiv.innerHTML = `
+            <h3>ROOM DE<br>${room.creatorName}</h3>
+            <p>${statusText}</p>
+            <img src="${room.sprite}" alt="Sprite" width="80">
+        `; // création du html de l'affichage de la liste de room
+        
+		if (isFull) {
+            roomDiv.style.filter = "grayscale(100%)"; // On met la carte en noir et blanc
+            roomDiv.style.opacity = "0.5";           // On la rend un peu transparente
+            roomDiv.style.cursor = "not-allowed";    // On met un curseur "interdit"
+        }
+
+        roomDiv.onclick = () => { // au click sur la room
+			if (isFull) {
+                alert("Cette room est déjà pleine !"); // envoie une alerte si on veut rejoindre une game full
+                return;
+            }
+            isPlaying = true;
+            hasSpawned = false;
+            socket.emit('joinRoom', room.roomId, globalPseudo, 'perso' + globalCharIndex);
+            navigateTo('view-game');
+            initGame();
+        };
+        
+        container.appendChild(roomDiv);
+    });
 });
 
 let entities: Entity[] = new Array<Entity>();
