@@ -15,8 +15,6 @@ import { Player } from '../common/fr/univlille/jsae/Player.ts';
 import type { Vector2D } from '../common/fr/univlille/jsae/Vector2D.ts';
 import { MovementManager } from './MovementCalculator.ts';
 
-const gameLoop = new GameLoop();
-
 const canvas_width = 1280;
 const canvas_height = 720;
 
@@ -27,7 +25,7 @@ const httpServer = http.createServer((_req, res) => {
 	res.end(msg);
 });
 
-
+let allGames: Map<string, GameLoop> = new Map();
 
 const io = new IOServer<
 	ClientToServerEvents,
@@ -38,19 +36,34 @@ const io = new IOServer<
 	cors: { origin: true },
 });
 
+let gameLoop: GameLoop;
+
 io.on('connection', socket => {
 	console.log(`Nouvelle connexion du client ${socket.id}`);
 
-	let player: Player | null = null;
+	let username: string;
+	let sprite: string;
+	let multi: boolean;
 
+	socket.on('chooseUserNameAndSprite', (username, sprite) => {
+		username = username;
+		sprite = sprite;
+	});
+
+	let player: Player;
 
 	// Rejoindre la partie
 	socket.on('requestJoiningGame', (username, sprite) => {
-		gameLoop.resetGame();
-		player = gameLoop.addOnePlayer(socket.id, username, sprite);
+		if (!gameLoop) {
+			gameLoop = new GameLoop();
+		}
+
+		player = gameLoop.addPlayer(
+			new Player(socket.id, sprite, 50, 50, 100, 100, username)
+		);
 
 		socket.emit('startRendering');
-		socket.emit('sendPlayerPosition', player);
+		socket.emit('sendPlayerInfos', player);
 	});
 
 	// Le joueur veut bouger
@@ -63,7 +76,7 @@ io.on('connection', socket => {
 				canvas_height
 			);
 			player.setVelocity(limitedMove);
-			socket.emit('sendPlayerPosition', player);
+			socket.emit('sendPlayerInfos', player);
 		}
 	});
 
@@ -82,21 +95,27 @@ io.on('connection', socket => {
 	socket.on('restartGame', () => {
 		console.log('Partie relancée');
 		gameLoop.resetGame();
-		player = gameLoop.addOnePlayer(socket.id);
-		socket.emit('sendPlayerPosition', player);
+		player.x = 50;
+		player.y = 50;
+		player = gameLoop.addPlayer(player);
+		socket.emit('sendPlayerInfos', player);
 	});
 
 	// quitte la page
 	socket.on('disconnect', () => {
 		console.log(`Déconnexion du client ${socket.id}`);
-		gameLoop.resetGame();
+		if (gameLoop) {
+			gameLoop.resetGame();
+		}
 	});
 });
 
 //fait avancer et enviue les nouvelles positions 60 fois/s
 setInterval(() => {
-	gameLoop.update(); //fait avancer
-	io.emit('sendEntitiesPositions', gameLoop.entities); //envoie les nouvelles positions
+	if (gameLoop) {
+		gameLoop.update(); //fait avancer
+		io.emit('sendEntitiesPositions', gameLoop.entities); //envoie les nouvelles positions
+	}
 }, 1000 / 60);
 
 let port = env.PORT;
@@ -106,3 +125,9 @@ if (port == undefined || port?.length == 0) {
 httpServer.listen(port, () => {
 	console.log(`Server running at http://localhost:${port}/`);
 });
+
+function updateAllGameLoops() {
+	allGames.forEach((gameLoop, ip) => {
+		gameLoop.update();
+	});
+}
