@@ -24,6 +24,7 @@ export class GameLoop {
 	shooterDelay: number; // Le temps entre chaque monstre
 	waveTimer: number;
 	killsNeed: number;
+	isGameOver: boolean; // Pour savoir si tous les joueurs sont morts
 
 	constructor() {
 		this.entities = new Array<Entity>();
@@ -38,6 +39,7 @@ export class GameLoop {
 		this.shooterDelay = 300; // 2 secondes pour commencer
 		this.waveTimer = 0;
 		this.killsNeed = 10;
+		this.isGameOver = false;
 	}
 
 	addPlayer(player: Player) {
@@ -72,6 +74,7 @@ export class GameLoop {
 		this.shooterDelay = 250;
 		this.waveTimer = 0;
 		this.killsNeed = 10;
+		this.isGameOver = false;
 	}
 
 	createPlayerBullet(
@@ -205,6 +208,13 @@ export class GameLoop {
 		this.entities.push(shooter);
 	}
 
+	// savoir si il reste des gens en partie
+	gameOver(){
+		if (this.playerList.length === 0) {
+			this.isGameOver = true;
+		}
+	}
+
 	updateMonsters() {
 		for (let j = this.monsterList.length - 1; j >= 0; j--) {
 			const m = this.monsterList[j];
@@ -259,6 +269,7 @@ export class GameLoop {
 						saveScore(p.username, p.score);
 						this.playerList.splice(pIndex, 1);
 						this.removeEntityFromGlobals(p);
+						this.gameOver(); // on regarde si tout le monde est mort
 					}
 					break;
 				}
@@ -290,6 +301,7 @@ export class GameLoop {
 						if (p.hp <= 0) {
 							this.playerList.splice(pIndex, 1);
 							this.removeEntityFromGlobals(p);
+							this.gameOver(); // on regarde si tout le monde est mort
 						}
 						break;
 					}

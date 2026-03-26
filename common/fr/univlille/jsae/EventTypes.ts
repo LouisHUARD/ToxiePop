@@ -14,15 +14,20 @@ export interface ServerToClientEvents {
 	startRendering: () => void;
 	updateLeaderboard: (leaderboard: { pseudo: string; score: number }[]) => void;
 	sendFullLeaderboard: (scores: ScoreEntry[]) => void;
+	gameOver: () => void;
+	updateRoomsList: (rooms: RoomInfo[]) => void;
 }
 
 export interface ClientToServerEvents {
 	playerRequestsMove: (move: Vector2D) => void;
 	playerShoots: () => void;
-	restartGame: () => void;
+	restartGame: (username: string, sprite: string) => void;
 	requestJoiningGame: (username: string, sprite: string) => void;
 	leaveGame: () => void;
 	requestFullLeaderboard: (filter: 'all' | 'weekly' | 'daily') => void;
+	requestRooms: () => void;
+    createRoom: (username: string, sprite: string, maxPlayers: number) => void;
+    joinRoom: (roomId: string, username: string, sprite: string) => void;
 }
 
 export interface InterServerEvents {
@@ -32,4 +37,12 @@ export interface InterServerEvents {
 export interface SocketData {
 	author: string;
 	text: string;
+}
+
+export interface RoomInfo {
+    roomId: string;
+    creatorName: string;
+    sprite: string;
+    currentPlayers: number;
+    maxPlayers: number;
 }
