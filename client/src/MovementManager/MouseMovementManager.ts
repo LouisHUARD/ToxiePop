@@ -7,9 +7,9 @@ export class MouseMovementManager implements MovementManager {
 	target: Vector2D | null;
 	canvas: HTMLCanvasElement;
 
-	readonly MIN_SPEED: number = 5;
-	readonly MAX_SPEED: number = 20;
-	readonly DISTANCE_FOR_MAX_SPEED: number = 100;
+	readonly MIN_SPEED: number = 2;
+	readonly MAX_SPEED: number = 15;
+	readonly DISTANCE_FOR_MAX_SPEED: number = 300;
 	readonly DISTANCE_FOR_MIN_SPEED: number = 10;
 
 	constructor(canvas: HTMLCanvasElement) {
@@ -40,7 +40,7 @@ export class MouseMovementManager implements MovementManager {
 		const distanceVector = this.target.substract(position);
 		const distance = distanceVector.r;
 
-		if (distance <= 1) {
+		if (distance <= 2) {
 			return new Vector2D(0, 0);
 		}
 

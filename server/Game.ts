@@ -8,8 +8,7 @@ import { ShooterMonster } from './ShooterMonster.ts';
 import { saveScore } from './database.ts';
 
 const SERVER_WIDTH = 1280;
-const MUR_INVISIBLE_GAUCHE = (1280 / 2) + 100;
-
+const MUR_INVISIBLE_GAUCHE = 1280 / 2 + 100;
 
 export class GameLoop {
 	entities: Array<Entity>;
@@ -29,8 +28,8 @@ export class GameLoop {
 		this.monsterList = new Array<Monster>();
 		this.bulletList = new Array<Bullet>();
 		this.bonusList = new Array<Bonus>();
-		this.moucheTimer = 0;//c'est le temps entre chaque vague de mouche
-		this.shooterTimer=0;
+		this.moucheTimer = 0; //c'est le temps entre chaque vague de mouche
+		this.shooterTimer = 0;
 		this.currentWave = 1;
 		this.monstersKilled = 0;
 		this.shooterDelay = 300; // 2 secondes pour commencer
@@ -39,10 +38,11 @@ export class GameLoop {
 	addPlayer(player: Player) {
 		this.playerList.push(player);
 		this.entities.push(player);
+		return player;
 	}
 
-	addOnePlayer(id: string, username:string, sprite:string) {
-		const player = new Player(id,sprite, 50, 50, 100, 100,username);
+	addOnePlayer(id: string, username: string, sprite: string) {
+		const player = new Player(id, sprite, 50, 50, 100, 100, username);
 		this.entities.push(player);
 		this.playerList.push(player);
 		return player;
@@ -60,14 +60,11 @@ export class GameLoop {
 		this.bonusList = [];
 
 		this.moucheTimer = 0;
-		this.shooterTimer=0;
+		this.shooterTimer = 0;
 		this.currentWave = 1;
 		this.monstersKilled = 0;
 		this.shooterDelay = 300;
-
 	}
-
-
 
 	createPlayerBullet(
 		player: Player,
@@ -141,7 +138,6 @@ export class GameLoop {
 		});
 	}
 
-
 	playerShoot(playerId?: string) {
 		if (this.playerList.length === 0) return;
 		let player = this.playerList[0];
@@ -162,71 +158,67 @@ export class GameLoop {
 		}
 	}
 
-spawnMoucheCluster() {
-        // Entre 3 et 6 mouches
-        const nbMouches = Math.floor(Math.random() * 4) + 3; 
-        
-        // La vitesse de tout le groupe
-        const sharedSpeedY = 1 + Math.random() * 1.5;
-        const sharedSpeedX = -(2 + Math.random() * 2);
+	spawnMoucheCluster() {
+		// Entre 3 et 6 mouches
+		const nbMouches = Math.floor(Math.random() * 4) + 3;
 
-        // On calcule le Y premier
-        const baseY = 50 + Math.random() * 250; 
+		// La vitesse de tout le groupe
+		const sharedSpeedY = 1 + Math.random() * 1.5;
+		const sharedSpeedX = -(2 + Math.random() * 2);
 
-        for (let i = 0; i < nbMouches; i++) {
-            const ecart = i * 30; 
-            
-            // On calcule leur position de départ 
-            const spawnX = SERVER_WIDTH - (sharedSpeedX * ecart); //a chager
-            const spawnY = baseY - (sharedSpeedY * ecart);
+		// On calcule le Y premier
+		const baseY = 50 + Math.random() * 250;
 
-            const monstre = new Monster(spawnX, spawnY, 50, 50);
-            
-            monstre.speedX = sharedSpeedX;
-            monstre.speedY = sharedSpeedY;
-            monstre.direction = new Vector2D(sharedSpeedX, sharedSpeedY);
+		for (let i = 0; i < nbMouches; i++) {
+			const ecart = i * 30;
 
-            this.monsterList.push(monstre);
-            this.entities.push(monstre);
-        }
-    }
+			// On calcule leur position de départ
+			const spawnX = SERVER_WIDTH - sharedSpeedX * ecart; //a chager
+			const spawnY = baseY - sharedSpeedY * ecart;
 
-	
+			const monstre = new Monster(spawnX, spawnY, 50, 50);
 
-    spawnShooter() {
-        // Le tireur spawn tout seul sur le bord droit, n'importe où en hauteur
-        const spawnX = SERVER_WIDTH;
-        const spawnY = 50 + Math.random() * 600; 
-        
-        const shooter = new ShooterMonster(spawnX, spawnY);
-        this.monsterList.push(shooter);
-        this.entities.push(shooter);
-    }
+			monstre.speedX = sharedSpeedX;
+			monstre.speedY = sharedSpeedY;
+			monstre.direction = new Vector2D(sharedSpeedX, sharedSpeedY);
+
+			this.monsterList.push(monstre);
+			this.entities.push(monstre);
+		}
+	}
+
+	spawnShooter() {
+		// Le tireur spawn tout seul sur le bord droit, n'importe où en hauteur
+		const spawnX = SERVER_WIDTH;
+		const spawnY = 50 + Math.random() * 600;
+
+		const shooter = new ShooterMonster(spawnX, spawnY);
+		this.monsterList.push(shooter);
+		this.entities.push(shooter);
+	}
 
 	updateMonsters() {
 		for (let j = this.monsterList.length - 1; j >= 0; j--) {
 			const m = this.monsterList[j];
 
 			if (m instanceof ShooterMonster) {
-                // Patern Shooter
-                if (m.x > MUR_INVISIBLE_GAUCHE) {
-                    m.x -= 3; //vitesse
-                }
-                m.tryShoot(this); 
-            } 
-            else {
-                m.y += m.direction.y; 
+				// Patern Shooter
+				if (m.x > MUR_INVISIBLE_GAUCHE) {
+					m.x -= 3; //vitesse
+				}
+				m.tryShoot(this);
+			} else {
+				m.y += m.direction.y;
 
-                m.x+=m.direction.x;
-            }
+				m.x += m.direction.x;
+			}
 
-            // Destruction s'ils sortent en bas
-            if (m.y > 1000 || m.x<-100) {
-                this.monsterList.splice(j, 1);
-                this.removeEntityFromGlobals(m);
-                continue;
-            }
-
+			// Destruction s'ils sortent en bas
+			if (m.y > 1000 || m.x < -100) {
+				this.monsterList.splice(j, 1);
+				this.removeEntityFromGlobals(m);
+				continue;
+			}
 
 			let monsterDied = false;
 
@@ -314,10 +306,10 @@ spawnMoucheCluster() {
 					}
 				}
 			}
-            if (bulletHit || b.x > 1350 || b.x < -50 || b.y < -50 || b.y > 770) {
-                this.bulletList.splice(i, 1);
-                this.removeEntityFromGlobals(b);
-            }
+			if (bulletHit || b.x > 1350 || b.x < -50 || b.y < -50 || b.y > 770) {
+				this.bulletList.splice(i, 1);
+				this.removeEntityFromGlobals(b);
+			}
 		}
 	}
 
@@ -352,10 +344,11 @@ spawnMoucheCluster() {
 		if (this.playerList.length > 0) {
 			//mouche toute les 30 sec
 			this.moucheTimer++;
-            if (this.moucheTimer >= 1000) {//a adapter plus tard
-                this.spawnMoucheCluster();
-                this.moucheTimer = 0;
-            }
+			if (this.moucheTimer >= 1000) {
+				//a adapter plus tard
+				this.spawnMoucheCluster();
+				this.moucheTimer = 0;
+			}
 
 			// shooter par rapport a la vague
 			this.shooterTimer++;

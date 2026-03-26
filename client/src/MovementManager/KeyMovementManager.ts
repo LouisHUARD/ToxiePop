@@ -7,11 +7,11 @@ export class KeyMovementManager implements MovementManager {
 	left: boolean = false;
 	right: boolean = false;
 
-	vX: number = 0;
-	vY: number = 0;
+	// vX: number = 0;
+	// vY: number = 0;
 
-	readonly MIN_SPEED: number = 5;
-	readonly MAX_SPEED: number = 10;
+	// readonly MIN_SPEED: number = 5;
+	// readonly MAX_SPEED: number = 10;
 
 	constructor(window: Window) {
 		window.addEventListener('keydown', event =>
