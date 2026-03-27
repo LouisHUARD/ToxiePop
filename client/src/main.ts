@@ -312,11 +312,6 @@ socket.on('sendEntitiesPositions', (serverEntites, playerList) => {
 			currentScore = player.score;
 			hp = player.hp;
 			hasSpawned = true;
-
-			const scoreHTML = document.getElementById('game-over-score');
-			if (scoreHTML && player.score !== undefined) {
-				scoreHTML.innerText = `SCORE : ${currentScore}`;
-			}
 		} else if (hasSpawned) {
 			hp = 0; // au lieu de faire la gameOver on met les hp à 0 comme si il est spectateur
 		}
@@ -324,9 +319,22 @@ socket.on('sendEntitiesPositions', (serverEntites, playerList) => {
 });
 
 
-socket.on('gameOver', () => { // c'est la vrai game over qui était gerer au dessus avant dans sendEntitiesPositions
+socket.on('gameOver', (kills, time) => { // c'est la vrai game over qui était gerer au dessus avant dans sendEntitiesPositions
     isPlaying = false; 
     hasSpawned = false;
+	const statsHTML = document.getElementById('game-over-score');
+    if (statsHTML) {
+        const minutes = Math.floor(time / 60);
+        const seconds = time % 60;
+		let timeStr;
+		if(minutes>0){
+			timeStr = `${minutes}m ${seconds}s`;
+		}
+		else{
+			timeStr = `${seconds}s`;
+		}
+		// affichage du score, temps en game, et nombre de kill
+		statsHTML.innerHTML = `SCORE : ${currentScore} <br><br> TEMPS : ${timeStr} <br> ÉLIMINATIONS : ${kills}`;}
     navigateTo('view-game-over'); 
 });
 

@@ -14,7 +14,7 @@ export interface ServerToClientEvents {
 	startRendering: () => void;
 	updateLeaderboard: (leaderboard: { pseudo: string; score: number }[]) => void;
 	sendFullLeaderboard: (scores: ScoreEntry[]) => void;
-	gameOver: () => void;
+	gameOver: (kills: number, timeInSeconds: number) => void;
 	updateRoomsList: (rooms: RoomInfo[]) => void;
 }
 

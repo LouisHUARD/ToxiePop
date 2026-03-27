@@ -25,7 +25,7 @@ export class GameLoop {
 	waveTimer: number;
 	killsNeed: number;
 	isGameOver: boolean; // Pour savoir si tous les joueurs sont morts
-
+	survivalTime: number;
 	animationCounter: number;
 
 	constructor() {
@@ -44,6 +44,7 @@ export class GameLoop {
 
 		this.animationCounter = 0;
 		this.isGameOver = false;
+		this.survivalTime = 0;
 	}
 
 	addPlayer(player: Player) {
@@ -478,6 +479,7 @@ updateAnimations() {
 
 
 	update() {
+		this.survivalTime++;
 		this.updatePlayers();
 		this.updateMonsters();
 		this.updateBullets();

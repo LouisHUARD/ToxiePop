@@ -202,8 +202,8 @@ io.on('connection', socket => {
                     myGame.monstersKilled = 0;
                     myGame.shooterDelay = 300;
 					myGame.waveTimer = 0;
-                    myGame.killsNeed = 10;
-                    
+                    myGame.killsNeed = 7;
+                    myGame.survivalTime = 0;
                     myGame.isGameOver = false; // la partie reprend
                     if (publicRooms.has(currentRoomId)) { // on r'affiche la room
                         broadcastRooms();
@@ -243,8 +243,8 @@ setInterval(() => {
             io.to(roomId).emit('sendEntitiesPositions', game.entities, game.playerList); // io.to c'est pour envoyer des infos au room donc quand on fait le JOIN si on fait pas de join ya pas de io.to
 
             if (game.isGameOver) {
-                io.to(roomId).emit('gameOver'); // On prévient tout le monde dans la Room que c'est game Over
-
+                const timeInSeconds = Math.floor(game.survivalTime / 60); // diviser par 60 car on fais +1 au timer a chaque update qui est 60 fois par seconde
+                io.to(roomId).emit('gameOver', game.monstersKilled, timeInSeconds);
                 if (publicRooms.has(roomId)) { // si la room était en multi
                     broadcastRooms(); // On met à jour l'écran de tous les joueurs dans le menu pour enlever la room si la partie est finit
                 }
