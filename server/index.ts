@@ -109,11 +109,15 @@ io.on('connection', socket => {
         player = newGame.addOnePlayer(socket.id, username, sprite);
         activeGames.set(currentRoomId, newGame); // on met la room dans la liste des rooms
         
+        let imageUrl = '/image/perso1.png';
+        if (sprite === 'perso1') imageUrl = '/image/perso2.png';
+        if (sprite === 'perso2') imageUrl = '/image/perso3.png';
+
         // On enregistre les infos de la room
         publicRooms.set(currentRoomId, {
             roomId: currentRoomId,
             creatorName: username,
-            sprite: sprite, // marche pas jsp pq à regarder
+            sprite: imageUrl, // marche pas jsp pq à regarder
             currentPlayers: 1,
             maxPlayers: maxPlayers
         });
