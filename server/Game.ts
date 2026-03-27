@@ -40,7 +40,7 @@ export class GameLoop {
 		this.monstersKilled = 0;
 		this.shooterDelay = 300; // 2 secondes pour commencer
 		this.waveTimer = 0;
-		this.killsNeed = 10;
+		this.killsNeed = 7;
 
 		this.animationCounter = 0;
 		this.isGameOver = false;
@@ -107,7 +107,7 @@ export class GameLoop {
 		this.shooterDelay = 300;
 		this.shooterDelay = 250;
 		this.waveTimer = 0;
-		this.killsNeed = 10;
+		this.killsNeed = 7;
 		this.isGameOver = false;
 	}
 
@@ -416,12 +416,11 @@ export class GameLoop {
 		if (this.playerList.length > 0) {
 
 			this.waveTimer++;
-			//si wavetimer est a 30 sec ou que on a tuer le nombre que on voulais
-			if(this.waveTimer>=1800 || this.monstersKilled>=this.killsNeed){
+			if(this.waveTimer>=1000 || this.monstersKilled>=this.killsNeed){
 				console.log("vagne numero"+this.currentWave+" infos : "+ this.monstersKilled+" "+this.waveTimer);
 				this.currentWave++;
 				this.waveTimer=0;
-				this.killsNeed+=15;
+				this.killsNeed+=12;
 
 				// Apparition du boss toutes les 5 vagues
                 if (this.currentWave % 5 === 0) {
