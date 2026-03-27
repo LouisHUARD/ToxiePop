@@ -209,34 +209,38 @@ export class GameLoop {
 		}
 	}
 
-	spawnMoucheCluster() {
-		// Entre 3 et 6 mouches
-		const nbMouches = Math.floor(Math.random() * 4) + 3;
+spawnMoucheCluster() {
+        const nbMouches = Math.floor(Math.random() * 4) + 3;
 
-		// La vitesse de tout le groupe
-		const sharedSpeedY = 1 + Math.random() * 1.5;
-		const sharedSpeedX = -(2 + Math.random() * 2);
+        // La vitesse de tout le groupe
+        const sharedSpeedY = 1 + Math.random() * 1.5;
+        const sharedSpeedX = -(2 + Math.random() * 2);
 
-		// On calcule le Y premier
-		const baseY = 50 + Math.random() * 250;
+        // On choisit un X de départ aléatoire MAIS strictement à droite du mur invisible
+        const zoneDispo = SERVER_WIDTH - MUR_INVISIBLE_GAUCHE;
+        const startX = MUR_INVISIBLE_GAUCHE + 50 + (Math.random() * (zoneDispo - 50));
+        
+        const startY = -100; 
 
-		for (let i = 0; i < nbMouches; i++) {
-			const ecart = i * 30;
+        for (let i = 0; i < nbMouches; i++) {
+            // On reprend ta logique d'écart pour la file indienne
+            const ecart = i * 40; 
 
-			// On calcule leur position de départ
-			const spawnX = SERVER_WIDTH - sharedSpeedX * ecart; //a chager
-			const spawnY = baseY - sharedSpeedY * ecart;
+            // On décale chaque mouche vers le haut et la droite par rapport à la première
+            // (Comme sharedSpeedX est négatif, le "-" la repousse bien vers la droite)
+            const spawnX = startX - (sharedSpeedX * ecart); 
+            const spawnY = startY - (sharedSpeedY * ecart);
 
-			const monstre = new Monster(spawnX, spawnY, 50, 50);
+            const monstre = new Monster(spawnX, spawnY, 50, 50);
 
-			monstre.speedX = sharedSpeedX;
-			monstre.speedY = sharedSpeedY;
-			monstre.direction = new Vector2D(sharedSpeedX, sharedSpeedY);
+            monstre.speedX = sharedSpeedX;
+            monstre.speedY = sharedSpeedY;
+            monstre.direction = new Vector2D(sharedSpeedX, sharedSpeedY);
 
-			this.monsterList.push(monstre);
-			this.entities.push(monstre);
-		}
-	}
+            this.monsterList.push(monstre);
+            this.entities.push(monstre);
+        }
+    }
 
 	spawnShooter() {
 		// Le tireur spawn tout seul sur le bord droit, n'importe où en hauteur
