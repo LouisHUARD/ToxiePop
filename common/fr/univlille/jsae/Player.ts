@@ -8,6 +8,8 @@ export class Player extends Entity {
 
 	username: string;
 
+	baseSprite: string;
+
 	readonly MAX_SPEED: number = 10;
 
 	constructor(
@@ -25,5 +27,17 @@ export class Player extends Entity {
 		this.score = 0;
 		this.doubleShotUntil = 0;
 		this.username = username;
+		this.baseSprite=sprite;
 	}
+
+
+	updateEvolutionSprite() {
+        if (this.hp <= 2) {
+            this.sprite_name = this.baseSprite; // Normal (ex: 'toxie')
+        } else if (this.hp === 3) {
+            this.sprite_name = this.baseSprite + '_evo2'; // Évolution 2 (ex: 'toxie_evo2')
+        } else if (this.hp >= 4) {
+            this.sprite_name = this.baseSprite + '_evo3'; // Évolution 3 (ex: 'toxie_evo3')
+        }
+    }
 }

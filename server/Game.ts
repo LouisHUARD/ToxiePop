@@ -180,7 +180,10 @@ export class GameLoop {
 
 	updatePlayers() {
         this.playerList.forEach(player => {
-            if (player.hp > 0) player.move();
+            if (player.hp > 0){
+				player.move();
+				player.updateEvolutionSprite();	
+			} 
         });
     }
 
