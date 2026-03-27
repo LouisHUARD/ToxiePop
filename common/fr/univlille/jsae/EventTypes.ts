@@ -16,6 +16,11 @@ export interface ServerToClientEvents {
 	sendFullLeaderboard: (scores: ScoreEntry[]) => void;
 	gameOver: (kills: number, timeInSeconds: number) => void;
 	updateRoomsList: (rooms: RoomInfo[]) => void;
+
+	pauseRequested: (username: string) => void;
+    gamePaused: () => void;
+    gameResumed: () => void;
+    pauseTimerUpdate: (timeLeft: number) => void;
 }
 
 export interface ClientToServerEvents {
@@ -28,6 +33,8 @@ export interface ClientToServerEvents {
 	requestRooms: () => void;
     createRoom: (username: string, sprite: string, maxPlayers: number) => void;
     joinRoom: (roomId: string, username: string, sprite: string) => void;
+	requestPause: () => void;
+    requestContinue: () => void;
 }
 
 export interface InterServerEvents {

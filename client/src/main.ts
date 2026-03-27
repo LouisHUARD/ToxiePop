@@ -462,3 +462,68 @@ window.addEventListener('keydown', event => {
 function initGame() {
 	requestAnimationFrame(render);
 }
+
+// gestion de la pause
+const pauseView = document.getElementById('view-pause');
+const pauseNotif = document.getElementById('pause-notification');
+const pauseNotifText = document.getElementById('pause-notif-text');
+const pauseTimerText = document.getElementById('pause-timer-text');
+const btnContinuePause = document.getElementById('btn-continue-pause') as HTMLButtonElement;
+
+// Appuyer sur ECHAP pour demander la pause
+window.addEventListener('keydown', event => {
+    if (!isPlaying || hp <= 0) return;
+    
+    if (event.key === 'Escape') { 
+        socket.emit('requestPause');
+    }
+});
+
+// Quelqu'un a demandé la pause
+socket.on('pauseRequested', (username) => {
+    if (pauseNotif && pauseNotifText) {
+        pauseNotifText.innerText = `${username} demande une pause... (Échap pour accepter)`;
+        pauseNotif.style.display = 'block';
+        
+        // On cache la notif après 5 secondes
+        setTimeout(() => { pauseNotif.style.display = 'none'; }, 5000);
+    }
+});
+
+// Tout le monde a fait pause
+socket.on('gamePaused', () => {
+    if (pauseNotif) pauseNotif.style.display = 'none';
+    if (pauseView) pauseView.style.display = 'flex';
+	if (pauseTimerText) pauseTimerText.innerText = "Reprise automatique dans 30s";
+    if (btnContinuePause) {
+        btnContinuePause.disabled = false;
+    }
+});
+
+// Mise à jour du chrono des 30 secondes
+socket.on('pauseTimerUpdate', (timeLeft) => {
+    if (pauseTimerText) pauseTimerText.innerText = `Reprise automatique dans ${timeLeft}s`;
+});
+
+// La partie reprend
+socket.on('gameResumed', () => {
+    if (pauseView){
+		pauseView.style.display = 'none';
+		btnContinuePause.innerText = "CONTINUER";
+	}
+});
+
+// Clic sur Continuer
+btnContinuePause?.addEventListener('click', () => {
+    socket.emit('requestContinue');
+    btnContinuePause.innerText = "En attente des autres...";
+    btnContinuePause.disabled = true;
+});
+
+// Clic sur Quitter depuis la pause
+document.getElementById('btn-leave-pause')?.addEventListener('click', e => {
+    if (pauseView) pauseView.style.display = 'none';
+    isPlaying = false; 
+    socket.emit('leaveGame'); 
+    animateAndNavigate(e.currentTarget as HTMLElement, 'view-accueil');
+});

@@ -28,6 +28,11 @@ export class GameLoop {
 	survivalTime: number;
 	animationCounter: number;
 
+	isPaused: boolean;
+    pauseRequests: Set<string>;
+    continueRequests: Set<string>;
+    pauseTimeLeft: number;
+
 	constructor() {
 		this.entities = new Array<Entity>();
 		this.playerList = new Array<Player>();
@@ -45,6 +50,11 @@ export class GameLoop {
 		this.animationCounter = 0;
 		this.isGameOver = false;
 		this.survivalTime = 0;
+
+		this.isPaused = false;
+        this.pauseRequests = new Set();
+        this.continueRequests = new Set();
+        this.pauseTimeLeft = 0;
 	}
 
 	addPlayer(player: Player) {
@@ -467,7 +477,7 @@ spawnMoucheCluster() {
         this.entities.push(boss);
     }
 
-updateAnimations() {
+	updateAnimations() {
         // On avance le compteur d'animation
         this.animationCounter++;
 
@@ -484,6 +494,43 @@ updateAnimations() {
         });
     }
 
+		// Un joueur demande la pause
+    requestPause(playerId: string){
+        this.pauseRequests.add(playerId); // liste des gens qui ont demandé la pause
+        const p = this.playerList.find(p => p.id === playerId);
+		
+		const alivePlayersCount = this.playerList.filter(joueur => joueur.hp > 0).length;
+
+        // Si tout le monde a demandé la pause
+        if (this.pauseRequests.size >= alivePlayersCount) {
+            this.isPaused = true;
+            this.pauseTimeLeft = 30 * 60;
+            return { started: true }; // la pause a commencé
+        }
+        return { started: false, requesterName: p?.username }; // la pause n'a pas commencé mais le joueur demande la pause
+    }
+
+    // Un joueur veut reprendre 
+    requestContinue(playerId: string){
+		const p = this.playerList.find(p => p.id === playerId);
+        if (!p || p.hp <= 0) return false; // on peut pas continuer si on est mort
+        this.continueRequests.add(playerId); // liste des gens qui veulent relancé la game
+		const alivePlayersCount = this.playerList.filter(joueur => joueur.hp > 0).length;
+        // Si tout le monde a cliqué sur Continuer
+        if (this.continueRequests.size >= alivePlayersCount) {
+            this.resumeGame(); // relancé partie
+            return true;
+        }
+        return false;
+    }
+
+	// Relancé la partie après la pause
+    resumeGame() {
+        this.isPaused = false;
+        this.pauseRequests.clear();
+        this.continueRequests.clear();
+        this.pauseTimeLeft = 0;
+    }
 
 	update() {
 		this.survivalTime++;

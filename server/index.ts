@@ -77,8 +77,6 @@ const io = new IOServer<
 	cors: { origin: true },
 });
 
-let gameLoop: GameLoop;
-
 io.on('connection', socket => {
 	console.log(`Nouvelle connexion du client ${socket.id}`);
 
@@ -141,6 +139,12 @@ io.on('connection', socket => {
             
             socket.join(roomId);
             socket.emit('startRendering');
+
+            if (game.isPaused) {
+                socket.emit('gamePaused'); // On lui affiche le menu pause
+                socket.emit('pauseTimerUpdate', Math.floor(game.pauseTimeLeft / 60));
+            }
+
             broadcastRooms(); // on met à jour qu'il y a un joueur de plus
         }
     });
@@ -174,6 +178,35 @@ io.on('connection', socket => {
             if (myGame) myGame.playerShoot(socket.id);
         }
 	});
+
+     // Le joueur appuie sur Echap
+    socket.on('requestPause', () => {
+        if (currentRoomId) {
+            const myGame = activeGames.get(currentRoomId);
+            if (myGame && !myGame.isGameOver && !myGame.isPaused) {
+                const result = myGame.requestPause(socket.id);
+                
+                if (result.started) {
+                    io.to(currentRoomId).emit('gamePaused'); // On commence la pause
+                } else if (result.requesterName) {
+                    io.to(currentRoomId).emit('pauseRequested', result.requesterName); // On envoie une notif aux autres
+                }
+            }
+        }
+    });
+
+    // Le joueur clique sur Continuer
+    socket.on('requestContinue', () => {
+        if (currentRoomId) {
+            const myGame = activeGames.get(currentRoomId);
+            if (myGame && myGame.isPaused) {
+                const everyoneReady = myGame.requestContinue(socket.id);
+                if (everyoneReady) {
+                    io.to(currentRoomId).emit('gameResumed'); // On reprend la partie
+                }
+            }
+        }
+    });
 
 	// Click sur le bouton menu quand on est sur la page game over
 	socket.on('leaveGame', () => {
@@ -239,6 +272,20 @@ io.on('connection', socket => {
 setInterval(() => {
     activeGames.forEach((game, roomId) => { // pour toute les games en cours
         if (!game.isGameOver) { // check si tout le monde est mort ou non
+            if (game.isPaused) { // si on a mit pause
+                game.pauseTimeLeft--; // on fait le déconte de 30 sec
+                
+                // Si les 30 secondes sont passées on reprend la game
+                if (game.pauseTimeLeft <= 0) {
+                    game.resumeGame();
+                    io.to(roomId).emit('gameResumed');
+                } 
+                else if (game.pauseTimeLeft % 60 === 0) {
+                    io.to(roomId).emit('pauseTimerUpdate', Math.floor(game.pauseTimeLeft / 60));
+                }
+                return; // on fait return pour pas faire l'update
+            }
+            
             game.update(); 
             io.to(roomId).emit('sendEntitiesPositions', game.entities, game.playerList); // io.to c'est pour envoyer des infos au room donc quand on fait le JOIN si on fait pas de join ya pas de io.to
 
