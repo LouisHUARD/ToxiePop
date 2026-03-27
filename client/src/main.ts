@@ -443,7 +443,7 @@ function drawHitBox(entity: Entity) {
     context.strokeRect(topLeftX, topLeftY, entity.width, entity.height);
 }
 window.addEventListener('keydown', event => {
-	if (!isPlaying || event.repeat) return; //le event.repeat empeche de tirer un laser en restant appuyé sur espace
+	if (!isPlaying || event.repeat || hp <= 0) return; //le event.repeat empeche de tirer un laser en restant appuyé sur espace
 
 	if (event.key === ' ') {
 		event.preventDefault();

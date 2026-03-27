@@ -191,6 +191,8 @@ export class GameLoop {
 			player = test;
 		}
 
+		if (player.hp <= 0) return;
+		
 		if (player.hp <= 2) {
 			// si on a 1 ou 2 coeur on tir normal
 			this.shootLevel1(player);

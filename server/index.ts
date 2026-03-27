@@ -98,7 +98,7 @@ io.on('connection', socket => {
 
 	// Rejoindre une room
 	socket.on('requestRooms', () => {
-        socket.emit('updateRoomsList', Array.from(publicRooms.values()));
+        broadcastRooms();
     });
 
 	// Creer une room
@@ -205,8 +205,21 @@ io.on('connection', socket => {
                         broadcastRooms();
                     }
                 }
-				// on rajoute notre player si il a fait restart
-                player = myGame.addOnePlayer(socket.id, username, sprite);
+                let existingPlayer = myGame.playerList.find(p => p.id === socket.id);
+                
+                if (existingPlayer) {
+                    existingPlayer.hp = 1;
+                    existingPlayer.score = 0;
+                    existingPlayer.x = 50;
+                    existingPlayer.y = 50;
+                    
+                    if (!myGame.entities.includes(existingPlayer)) {
+                        myGame.entities.push(existingPlayer);
+                    }
+                } else {
+                    // Si c'est un nouveau joueur qui rejoint
+                    myGame.addOnePlayer(socket.id, username, sprite);
+                }
             }
         }
     });
