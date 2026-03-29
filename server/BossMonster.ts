@@ -16,6 +16,7 @@ export class BossMonster extends Monster {
 		this.direction = new Vector2D(0, 4);
 		// Un délai de tir de départ entre 20 et 50 frames
 		this.nextShootDelay = 20 + Math.random() * 30;
+		this.MAXHP = this.hp;
 	}
 
 	tryShoot(gameLoop: GameLoop) {

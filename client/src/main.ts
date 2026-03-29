@@ -14,6 +14,7 @@ import type { ScoreEntry } from '../../common/fr/univlille/jsae/EventTypes.ts';
 import { GameSettingsView } from './Views/GameSettingsView.ts';
 import type { MovementManager } from './MovementManager/MovementManager.ts';
 import { EntityRenderer } from './Renderers/EntityRenderes.ts';
+import { LeaderboardView } from './Views/LeaderboardView.ts';
 
 AssetManager.loadAll();
 
@@ -45,32 +46,20 @@ function updateCharImage() {
 	if (charDisplayProfil) charDisplayProfil.src = characters[globalCharIndex];
 }
 
-// bouton fleche droite dans login
-document.getElementById('btn-next-login')?.addEventListener('click', () => {
-	globalCharIndex = (globalCharIndex + 1) % characters.length;
-	updateCharImage();
-});
+function setupCharacterSlider(nextBtnId: string, prevBtnId: string) {
+    document.getElementById(nextBtnId)?.addEventListener('click', () => {
+        globalCharIndex = (globalCharIndex + 1) % characters.length;
+        updateCharImage();
+    });
+    document.getElementById(prevBtnId)?.addEventListener('click', () => {
+        globalCharIndex = (globalCharIndex - 1 + characters.length) % characters.length;
+        updateCharImage();
+    });
+}
 
-// bouton fleche gauche dans login
-document.getElementById('btn-prev-login')?.addEventListener('click', () => {
-	globalCharIndex =
-		(globalCharIndex - 1 + characters.length) % characters.length;
-	updateCharImage();
-});
+setupCharacterSlider('btn-next-login', 'btn-prev-login');
+setupCharacterSlider('btn-next-profil', 'btn-prev-profil');
 
-// bouton fleche droite dans profil
-document.getElementById('btn-next-profil')?.addEventListener('click', () => {
-	globalCharIndex = (globalCharIndex + 1) % characters.length;
-	updateCharImage();
-});
-
-// bouton fleche gauche dans profil
-document.getElementById('btn-prev-profil')?.addEventListener('click', () => {
-	globalCharIndex =
-		(globalCharIndex - 1 + characters.length) % characters.length;
-	updateCharImage();
-});
-//
 
 //Regrouper ?
 export function animateAndNavigate(
@@ -219,41 +208,7 @@ const socket: Socket<ServerToClientEvents, ClientToServerEvents> = io(
 	window.location.hostname + ':8080'
 );
 
-socket.on('sendFullLeaderboard', scores => {
-	const tbody = document.getElementById('leaderboard-tbody');
-	if (tbody) {
-		tbody.innerHTML = scores
-			.map((entry: ScoreEntry, index: number) => {
-				let dateStr = 'Date inconnue';
-
-				if (entry.date) {
-					// la date qu'on a dans la BDD est de format 2026-03-24 15:30:00
-					// Mais nous on veut en js le format 2026-03-24T15:30:00Z c'est le format Zulu/UTC
-					// Donc on remplace l'espace par T et on met Z a la fin
-					const safeDate = entry.date.replace(' ', 'T') + 'Z';
-					const dateObj = new Date(safeDate);
-					// fr-FR c'est le format francais jour/mois/année
-					dateStr = dateObj.toLocaleDateString('fr-FR', {
-						day: '2-digit',
-						month: '2-digit',
-						year: 'numeric',
-					});
-				}
-				// on met le toLocaleString('fr-FR') pour avoir 100 000 au lieu de 100000
-				const scoreStr = entry.score.toLocaleString('fr-FR');
-
-				return `
-                <tr>
-                    <td>${index + 1}</td>
-                    <td>${entry.pseudo}</td>
-                    <td>${scoreStr}</td>
-                    <td>${dateStr}</td>
-                </tr>
-            `;
-			})
-			.join('');
-	}
-});
+new LeaderboardView(socket);
 
 // met à jour la liste des rooms disponibles et gère si on la rejoint
 socket.on('updateRoomsList', rooms => {
@@ -441,15 +396,6 @@ const pauseTimerText = document.getElementById('pause-timer-text');
 const btnContinuePause = document.getElementById(
 	'btn-continue-pause'
 ) as HTMLButtonElement;
-
-// Appuyer sur ECHAP pour demander la pause
-window.addEventListener('keydown', event => {
-	if (!isPlaying || hp <= 0) return;
-
-	if (event.key === 'Escape') {
-		socket.emit('requestPause');
-	}
-});
 
 // Quelqu'un a demandé la pause
 socket.on('pauseRequested', username => {
