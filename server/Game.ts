@@ -6,8 +6,9 @@ import { Bonus } from './bonuses/Bonus.ts';
 import { ShooterMonster } from './ShooterMonster.ts';
 import { saveScore } from './database.ts';
 import { BossMonster } from './BossMonster.ts';
-import { HeartBonus } from './bonuses/HeartBonus.ts';
 import { Monster } from './Monster.ts';
+import { SniperMonster } from './SniperMonster.ts';
+import { LifeMonster } from './LifeMonster.ts';
 
 const SERVER_WIDTH = 1280;
 const MUR_INVISIBLE_GAUCHE = 1280 / 2 + 100;
@@ -35,6 +36,7 @@ export class GameLoop {
 	pauseRequests: Set<string>;
 	continueRequests: Set<string>;
 	pauseTimeLeft: number;
+	difficulty: 'easy' | 'medium' | 'hard';
 
 	constructor() {
 		this.entities = new Array<Entity>();
@@ -59,6 +61,7 @@ export class GameLoop {
 		this.pauseRequests = new Set();
 		this.continueRequests = new Set();
 		this.pauseTimeLeft = 0;
+		this.difficulty = 'easy'
 	}
 
 	addPlayer(player: Player) {
@@ -67,7 +70,7 @@ export class GameLoop {
 		return player;
 	}
 
-	addOnePlayer(id: string, username: string, sprite_received: string) {
+	addOnePlayer(id: string, username: string, sprite_received: string, diff: 'easy' | 'medium' | 'hard') {
 		//configuration par défaut
 		let correct_spritesheet_name = 'perso0';
 		let frames = 1;
@@ -91,6 +94,10 @@ export class GameLoop {
 				break;
 		}
 
+        let maxHp = 4;
+        if (diff === 'easy') maxHp = 5;
+        if (diff === 'hard') maxHp = 3;
+
 		// On crée le joueur avec le  nom de spritesheet
 		const player = new Player(
 			id,
@@ -101,6 +108,7 @@ export class GameLoop {
 			100,
 			username
 		);
+		player.maxHp = maxHp;
 
 		// configure animation SPÉCIFIQUE
 		player.totalFrames = frames;
@@ -245,14 +253,24 @@ export class GameLoop {
 	}
 
 	spawnShooter() {
-		// Le tireur spawn tout seul sur le bord droit, n'importe où en hauteur
-		const spawnX = SERVER_WIDTH;
-		const spawnY = 50 + Math.random() * 600;
+        const spawnX = SERVER_WIDTH;
+        const spawnY = 50 + Math.random() * 600;
 
-		const shooter = new ShooterMonster(spawnX, spawnY, this.currentWave);
-		this.monsterList.push(shooter);
-		this.entities.push(shooter);
-	}
+        // Tirage au sort pour choisir quel monstre apparaît
+        const randomChance = Math.random();
+        let newMonster;
+
+        if (randomChance < 0.33) {
+            newMonster = new SniperMonster(spawnX, spawnY, this.currentWave); // 33% de chance Sniper
+        } else if (randomChance < 0.66) {
+            newMonster = new LifeMonster(spawnX, spawnY, this.currentWave); // 33% de chance Tank
+        } else {
+            newMonster = new ShooterMonster(spawnX, spawnY, this.currentWave); // 34% de chance Normal
+        }
+
+        this.monsterList.push(newMonster);
+        this.entities.push(newMonster);
+    }
 
 	// savoir si il reste des gens avec des pv en partie
 	gameOver() {
@@ -282,12 +300,20 @@ export class GameLoop {
 
 				// Il peut commencer à tirer même pendant son entrée !
 				m.tryShoot(this);
-			} else if (m instanceof ShooterMonster) {
-				// On appelle la fonction de mouvement
-				m.updateMovement(MUR_INVISIBLE_GAUCHE, SERVER_WIDTH);
 
-				m.tryShoot(this);
-			} else {
+
+			} else if (m instanceof ShooterMonster) {
+                m.updateMovement(MUR_INVISIBLE_GAUCHE, SERVER_WIDTH);
+                m.tryShoot(this);
+            } else if (m instanceof SniperMonster) {
+                m.updateMovement(MUR_INVISIBLE_GAUCHE, SERVER_WIDTH);
+                m.tryShoot(this);
+            } else if (m instanceof LifeMonster) {
+                m.updateMovement(MUR_INVISIBLE_GAUCHE, SERVER_WIDTH);
+                m.tryShoot(this);
+            } else {
+
+
 				m.y += m.direction.y;
 
 				m.x += m.direction.x;
@@ -341,6 +367,8 @@ export class GameLoop {
 						p.hp -= 1;
 						bulletHit = true;
 						if (p.hp <= 0) {
+							this.deadPlayers.push(p);
+                            saveScore(p.username, p.score);
 							this.removeEntityFromGlobals(p);
 							this.gameOver();
 						}
@@ -363,13 +391,19 @@ export class GameLoop {
 							// On attribue le score SEULEMENT à la mort du monstre
 							const tireur = this.playerList.find(p => p.id === b.ownerId);
 							if (tireur) {
+
 								if (m instanceof BossMonster) {
-									tireur.score += 30; // 30 pts pour le Boss
-								} else if (m instanceof ShooterMonster) {
-									tireur.score += 10; // 10 pts pour le Shooter
-								} else {
-									tireur.score += 5; // 5 pts pour la Mouche (Monster de base)
-								}
+                                    tireur.score += 30; // 30 pts pour le Boss
+                                } else if (m instanceof SniperMonster) {
+                                    tireur.score += 15; // 15 pts pour le Sniper
+                                } else if (m instanceof LifeMonster) {
+                                    tireur.score += 20; // 20 pts pour le Tank
+                                } else if (m instanceof ShooterMonster) {
+                                    tireur.score += 10; // 10 pts pour le Shooter classique
+                                } else {
+                                    tireur.score += 5; // 5 pts pour la Mouche
+                                }
+
 							}
 
 							this.monstersKilled++; // On compte le kill uniquement à la mort

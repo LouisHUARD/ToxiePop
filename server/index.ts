@@ -88,10 +88,11 @@ io.on('connection', socket => {
 	let player: Player;
 
 	// Rejoindre la partie la partie solo
-	socket.on('requestJoiningGame', (username, sprite) => {
+	socket.on('requestJoiningGame', (username, sprite, difficulty) => {
 		currentRoomId = `solo_${socket.id}`; // L'ID unique de la game solo
 		const newGame = new GameLoop();
-		player = newGame.addOnePlayer(socket.id, username, sprite);
+		newGame.difficulty = difficulty;
+		player = newGame.addOnePlayer(socket.id, username, sprite, difficulty);
 		activeGames.set(currentRoomId, newGame); // j'ajoute la nouvelle partie a la map
 		socket.join(currentRoomId); // je join MA room solo
 		socket.emit('startRendering');
@@ -103,11 +104,12 @@ io.on('connection', socket => {
 	});
 
 	// Creer une room
-	socket.on('createRoom', (username, sprite, maxPlayers) => {
+	socket.on('createRoom', (username, sprite, maxPlayers, difficulty) => {
 		currentRoomId = `room_${socket.id}`; // L'ID unique de la room
 
 		const newGame = new GameLoop();
-		player = newGame.addOnePlayer(socket.id, username, sprite);
+		newGame.difficulty = difficulty;
+		player = newGame.addOnePlayer(socket.id, username, sprite, difficulty);
 		activeGames.set(currentRoomId, newGame); // on met la room dans la liste des rooms
 
 		let imageUrl = '/image/perso1.png';
@@ -121,6 +123,7 @@ io.on('connection', socket => {
 			sprite: imageUrl, // marche pas jsp pq à regarder
 			currentPlayers: 1,
 			maxPlayers: maxPlayers,
+			difficulty: difficulty
 		});
 
 		socket.join(currentRoomId);
@@ -137,7 +140,7 @@ io.on('connection', socket => {
 		if (game && roomInfo && roomInfo.currentPlayers < roomInfo.maxPlayers) {
 			currentRoomId = roomId;
 
-			player = game.addOnePlayer(socket.id, username, sprite); // on ajoute le joueur qui veut rejoindre
+			player = game.addOnePlayer(socket.id, username, sprite, roomInfo.difficulty); // on ajoute le joueur qui veut rejoindre
 			roomInfo.currentPlayers++; // Un joueur de plus dans les infos
 
 			socket.join(roomId);
@@ -252,16 +255,20 @@ io.on('connection', socket => {
 					}
 				}
 				let existingPlayer = myGame.playerList.find(p => p.id === socket.id);
-
+				const diff = myGame.difficulty;
 				if (existingPlayer) {
 					existingPlayer.reset();
-
+					
+					let maxHp = 4;
+					if (diff === 'easy') maxHp = 5;
+					if (diff === 'hard') maxHp = 3;
+					existingPlayer.maxHp = maxHp;
 					if (!myGame.entities.includes(existingPlayer)) {
 						myGame.entities.push(existingPlayer);
 					}
 				} else {
 					// Si c'est un nouveau joueur qui rejoint
-					myGame.addOnePlayer(socket.id, username, sprite);
+					myGame.addOnePlayer(socket.id, username, sprite, diff);
 				}
 			}
 		}

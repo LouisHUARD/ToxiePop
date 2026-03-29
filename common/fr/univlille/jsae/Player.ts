@@ -7,6 +7,7 @@ import { Entity } from './Entity.ts';
 export class Player extends Entity {
 	id: string;
 	hp: number;
+	maxHp: number;
 	score: number;
 	doubleShotUntil: number;
 
@@ -32,6 +33,7 @@ export class Player extends Entity {
 		super(x, y, width, height, sprite);
 		this.id = id;
 		this.hp = 1;
+		this.maxHp = 4;
 		this.score = 0;
 		this.doubleShotUntil = 0;
 		this.username = username;

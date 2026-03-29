@@ -413,3 +413,32 @@ canvas{
     background-color: #ccdff0;
     transition: ease 0.3s;
 }
+
+.difficulty-container {
+    margin-bottom: 20px;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.difficulty-label {
+    color: white;
+    font-size: 1.5rem;
+    -webkit-text-stroke: 1.5px black;
+    text-shadow: 2px 2px 0px black;
+    margin-right: 10px;
+    letter-spacing: 1px;
+}
+
+#difficulty-select {
+    width: auto;
+    padding: 10px 20px;
+    font-size: 1.2rem;
+    cursor: pointer;
+}
+
+#difficulty-select:hover {
+    transform: scale(1.05);
+    transition: transform 0.2s ease-in-out;
+}

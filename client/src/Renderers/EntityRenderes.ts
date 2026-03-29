@@ -74,7 +74,7 @@ export class EntityRenderer {
 	}
 
 	drawName(player: Player) {
-		const x = player.x - player.width / 2;
+		const x = player.x;
 		const y = player.y - player.height / 2 - 10;
 
 		this.context.textAlign = 'center';

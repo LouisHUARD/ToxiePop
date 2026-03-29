@@ -5,7 +5,7 @@ import { Weapon } from './Weapon.ts';
 
 export class DefaultWeapon extends Weapon {
 	constructor() {
-		super(-1, 10);
+		super(-1, 0);
 	}
 
 	shoot(owner: Player): Array<Bullet> {
