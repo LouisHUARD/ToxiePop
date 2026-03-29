@@ -450,13 +450,18 @@ function drawHitBox(entity: Entity) {
     
     context.strokeRect(topLeftX, topLeftY, entity.width, entity.height);
 }
+
 window.addEventListener('keydown', event => {
 	if (!isPlaying || event.repeat || hp <= 0) return; //le event.repeat empeche de tirer un laser en restant appuyé sur espace
 
-	if (event.key === ' ') {
+	if (event.key === SettingsManager.getShootKey()) {
 		event.preventDefault();
 		socket.emit('playerShoots');
 	}
+
+	if (event.key === 'Escape') { 
+        socket.emit('requestPause');
+    }
 });
 
 function initGame() {
@@ -469,15 +474,6 @@ const pauseNotif = document.getElementById('pause-notification');
 const pauseNotifText = document.getElementById('pause-notif-text');
 const pauseTimerText = document.getElementById('pause-timer-text');
 const btnContinuePause = document.getElementById('btn-continue-pause') as HTMLButtonElement;
-
-// Appuyer sur ECHAP pour demander la pause
-window.addEventListener('keydown', event => {
-    if (!isPlaying || hp <= 0) return;
-    
-    if (event.key === 'Escape') { 
-        socket.emit('requestPause');
-    }
-});
 
 // Quelqu'un a demandé la pause
 socket.on('pauseRequested', (username) => {

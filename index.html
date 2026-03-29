@@ -102,17 +102,43 @@
         </div>
     </div>
 
-    <div id="view-settings" class="view">
+   <div id="view-settings" class="view">
+        <img src="/image/Logo_Toxie.png" alt="Toxie Logo" class="logo">
         <h1 class="title">PARAMETRES</h1>
-        <div class="flex-row">
+        
+        <div class="flex-row" style="margin-bottom: 20px;">
             <button class="btn-style btn-large keyboardChoice selected">CLAVIER</button>
             <button class="btn-style btn-large mouseChoice">SOURIS</button>
         </div>
-        <div class="flex-row">
-            <button class="btn-style btn-large saveButton">SAUVEGARDER</button>
+
+        <div class="keybinds-container">
+            <div class="keybind-row">
+                <span>HAUT</span>
+                <button class="btn-style btn-small keybind-btn" data-action="up">Z</button>
+            </div>
+            <div class="keybind-row">
+                <span>BAS</span>
+                <button class="btn-style btn-small keybind-btn" data-action="down">S</button>
+            </div>
+            <div class="keybind-row">
+                <span>GAUCHE</span>
+                <button class="btn-style btn-small keybind-btn" data-action="left">Q</button>
+            </div>
+            <div class="keybind-row">
+                <span>DROITE</span>
+                <button class="btn-style btn-small keybind-btn" data-action="right">D</button>
+            </div>
+            <div class="keybind-row">
+                <span>TIRER</span>
+                <button class="btn-style btn-small keybind-btn" data-action="shoot">ESPACE</button>
+            </div>
         </div>
-        
+
+        <div class="flex-row">
+            <button class="btn-style btn-large saveButton">SAUVEGARDER ET RETOUR</button>
+        </div>
     </div>
+
 
 	<div id="view-game-over" class="view">
         <h1 class="title">GAME OVER</h1>

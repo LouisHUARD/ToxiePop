@@ -362,3 +362,54 @@ canvas{
     color: #63a4ff; 
     -webkit-text-stroke: 1px black;
 }
+
+#view-settings .logo { width: 300px; margin-bottom: 20px; }
+
+.keybinds-container {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    background: rgba(163, 194, 224, 0.2);
+    padding: 20px 40px;
+    border-radius: 20px;
+    border: 4px solid #a3c2e0;
+    margin-bottom: 20px;
+}
+
+.keybind-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 350px;
+    font-size: 1.5rem;
+    color: white;
+    -webkit-text-stroke: 1.5px black;
+    text-shadow: 0px 3px 0px black;
+}
+
+.keybind-btn {
+    width: 140px;
+    font-size: 1.2rem;
+    padding: 5px;
+    background-color: white;
+    color: #3b5998;
+}
+
+.keybind-btn.waiting {
+    background-color: #5587d6;
+    color: white;
+    border-color: white;
+    animation: pulse 1s infinite;
+}
+
+
+#view-settings button.saveButton {
+    background-color: #a3c2e0;
+    color: #63a4ff;
+    border-color: white;
+}
+
+#view-settings button.saveButton:hover {
+    background-color: #ccdff0;
+    transition: ease 0.3s;
+}
