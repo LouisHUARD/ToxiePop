@@ -99,13 +99,18 @@ document.getElementById('btn-profile-menu')?.addEventListener('click', e => {
 let isPlaying = false;
 let hasSpawned = false; // le hasSpawned est la car j'avais un soucis pour l'affichage du gameOver
 
+function getSelectedDifficulty(): 'easy' | 'medium' | 'hard' {
+    const select = document.getElementById('difficulty-select') as HTMLSelectElement;
+    return (select?.value as 'easy' | 'medium' | 'hard') || 'medium';
+}
+
 // bouton solo dans l'accueil
 document.getElementById('btn-solo')?.addEventListener('click', e => {
-	isPlaying = true;
-	hasSpawned = false;
-	socket.emit('requestJoiningGame', globalPseudo, 'perso' + globalCharIndex);
-	// animateAndNavigate(e.currentTarget as HTMLElement, 'view-game', initGame);
-	animateAndNavigate(e.currentTarget as HTMLElement, 'view-game');
+    isPlaying = true;
+    hasSpawned = false;
+    const diff = getSelectedDifficulty();
+    socket.emit('requestJoiningGame', globalPseudo, 'perso' + globalCharIndex, diff);
+    animateAndNavigate(e.currentTarget as HTMLElement, 'view-game');
 });
 
 // bouton multi dans l'accueil
@@ -124,17 +129,12 @@ document.getElementById('btn-create-room')?.addEventListener('click', e => {
 	// On demande le nombre de joueurs max
 	const max = prompt('Combien de joueurs maximum ?', '4'); // une petite fenêtre s'affiche et on répond
 	if (max) {
-		isPlaying = true;
-		hasSpawned = false;
-		socket.emit(
-			'createRoom',
-			globalPseudo,
-			'perso' + globalCharIndex,
-			parseInt(max)
-		);
-		// animateAndNavigate(e.currentTarget as HTMLElement, 'view-game', initGame);
-		animateAndNavigate(e.currentTarget as HTMLElement, 'view-game');
-	}
+        isPlaying = true;
+        hasSpawned = false;
+        const diff = getSelectedDifficulty();
+        socket.emit('createRoom', globalPseudo, 'perso' + globalCharIndex, parseInt(max), diff);
+        animateAndNavigate(e.currentTarget as HTMLElement, 'view-game');
+    }
 });
 
 // bouton rejouer
@@ -227,9 +227,15 @@ socket.on('updateRoomsList', rooms => {
 		} else {
 			statusText = `${room.currentPlayers} / ${room.maxPlayers} JOUEURS`; // sinon on affiche le nombre de joueur en parti/NbMaxJoueur
 		}
+
+		let diffText = 'MOYEN (4 ❤️)';
+        if (room.difficulty === 'easy') diffText = 'FACILE (5 ❤️)';
+        if (room.difficulty === 'hard') diffText = 'DIFFICILE (3 ❤️)';
+
 		roomDiv.innerHTML = `
             <h3>ROOM DE<br>${room.creatorName}</h3>
             <p>${statusText}</p>
+			<p>${diffText}</p>
             <img src="${room.sprite}" alt="Sprite" width="80">
         `; // création du html de l'affichage de la liste de room
 
@@ -353,18 +359,21 @@ function render() {
 
 	if (isPlaying) {
 		if (infoGame) {
-			let affichageCoeurs = '';
-			const maxHp = 4; // La limite maximum qu'on a fixée qui est de 4
+			if (player) {
+                let affichageCoeurs = '';
+                const maxCapacity = player.maxHp;
 
-			for (let i = 0; i < maxHp; i++) {
-				if (i < hp) {
-					affichageCoeurs += '❤️ '; // des emojis pour l'instant
-				} else {
-					affichageCoeurs += '🤍 ';
-				}
-			}
-
-			infoGame.innerText = `${globalPseudo} | Score: ${currentScore} | ${affichageCoeurs}`;
+                for (let i = 0; i < maxCapacity; i++) {
+                    if (i < hp) {
+                        affichageCoeurs += '❤️ ';
+                    } else {
+                        affichageCoeurs += '🤍 ';
+                    }
+                }
+                infoGame.innerText = `${globalPseudo} | Score: ${currentScore} | ${affichageCoeurs}`;
+            } else {
+                infoGame.innerText = `${globalPseudo} | Score: 0 | ❤️ ❤️ ❤️ ❤️`;
+            }
 		}
 	}
 	requestAnimationFrame(render);

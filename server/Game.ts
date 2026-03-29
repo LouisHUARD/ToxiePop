@@ -6,7 +6,6 @@ import { Bonus } from './bonuses/Bonus.ts';
 import { ShooterMonster } from './ShooterMonster.ts';
 import { saveScore } from './database.ts';
 import { BossMonster } from './BossMonster.ts';
-import { HeartBonus } from './bonuses/HeartBonus.ts';
 import { Monster } from './Monster.ts';
 import { SniperMonster } from './SniperMonster.ts';
 import { LifeMonster } from './LifeMonster.ts';
@@ -37,6 +36,7 @@ export class GameLoop {
 	pauseRequests: Set<string>;
 	continueRequests: Set<string>;
 	pauseTimeLeft: number;
+	difficulty: 'easy' | 'medium' | 'hard';
 
 	constructor() {
 		this.entities = new Array<Entity>();
@@ -61,6 +61,7 @@ export class GameLoop {
 		this.pauseRequests = new Set();
 		this.continueRequests = new Set();
 		this.pauseTimeLeft = 0;
+		this.difficulty = 'easy'
 	}
 
 	addPlayer(player: Player) {
@@ -69,7 +70,7 @@ export class GameLoop {
 		return player;
 	}
 
-	addOnePlayer(id: string, username: string, sprite_received: string) {
+	addOnePlayer(id: string, username: string, sprite_received: string, diff: 'easy' | 'medium' | 'hard') {
 		//configuration par défaut
 		let correct_spritesheet_name = 'perso0';
 		let frames = 1;
@@ -93,6 +94,10 @@ export class GameLoop {
 				break;
 		}
 
+        let maxHp = 4;
+        if (diff === 'easy') maxHp = 5;
+        if (diff === 'hard') maxHp = 3;
+
 		// On crée le joueur avec le  nom de spritesheet
 		const player = new Player(
 			id,
@@ -103,6 +108,7 @@ export class GameLoop {
 			100,
 			username
 		);
+		player.maxHp = maxHp;
 
 		// configure animation SPÉCIFIQUE
 		player.totalFrames = frames;
