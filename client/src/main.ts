@@ -527,3 +527,13 @@ document.getElementById('btn-leave-pause')?.addEventListener('click', e => {
     socket.emit('leaveGame'); 
     animateAndNavigate(e.currentTarget as HTMLElement, 'view-accueil');
 });
+
+// bouton crédits dans l'accueil
+document.getElementById('btn-go-credits')?.addEventListener('click', e => {
+    animateAndNavigate(e.currentTarget as HTMLElement, 'view-credits');
+});
+
+// bouton retour au menu depuis les crédits
+document.getElementById('btn-menu-from-credits')?.addEventListener('click', e => {
+    animateAndNavigate(e.currentTarget as HTMLElement, 'view-accueil');
+});
