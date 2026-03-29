@@ -35,7 +35,8 @@
             <button class="btn-style action-btn btn-profil" id="btn-profil">PROFIL</button>
             <button class="btn-style action-btn btn-leaderboard" id="btn-go-leaderboard">CLASSEMENT</button>
             <button class="btn-style action-btn btn-settings" id="btn-go-settings">PARAMETRES</button>
-        <button class="btn-style action-btn btn-multi" id="btn-multi">MULTI</button> 
+            <button class="btn-style action-btn btn-multi" id="btn-multi">MULTI</button> 
+            <button class="btn-style action-btn btn-credits" id="btn-go-credits">CRÉDITS</button>
         </div>
     </div>
 
@@ -101,17 +102,43 @@
         </div>
     </div>
 
-    <div id="view-settings" class="view">
+   <div id="view-settings" class="view">
+        <img src="/image/Logo_Toxie.png" alt="Toxie Logo" class="logo">
         <h1 class="title">PARAMETRES</h1>
-        <div class="flex-row">
+        
+        <div class="flex-row" style="margin-bottom: 20px;">
             <button class="btn-style btn-large keyboardChoice selected">CLAVIER</button>
             <button class="btn-style btn-large mouseChoice">SOURIS</button>
         </div>
-        <div class="flex-row">
-            <button class="btn-style btn-large saveButton">SAUVEGARDER</button>
+
+        <div class="keybinds-container">
+            <div class="keybind-row">
+                <span>HAUT</span>
+                <button class="btn-style btn-small keybind-btn" data-action="up">Z</button>
+            </div>
+            <div class="keybind-row">
+                <span>BAS</span>
+                <button class="btn-style btn-small keybind-btn" data-action="down">S</button>
+            </div>
+            <div class="keybind-row">
+                <span>GAUCHE</span>
+                <button class="btn-style btn-small keybind-btn" data-action="left">Q</button>
+            </div>
+            <div class="keybind-row">
+                <span>DROITE</span>
+                <button class="btn-style btn-small keybind-btn" data-action="right">D</button>
+            </div>
+            <div class="keybind-row">
+                <span>TIRER</span>
+                <button class="btn-style btn-small keybind-btn" data-action="shoot">ESPACE</button>
+            </div>
         </div>
-        
+
+        <div class="flex-row">
+            <button class="btn-style btn-large saveButton">SAUVEGARDER ET RETOUR</button>
+        </div>
     </div>
+
 
 	<div id="view-game-over" class="view">
         <h1 class="title">GAME OVER</h1>
@@ -145,6 +172,38 @@
         <div class="btn-group">
             <button id="btn-continue-pause" class="btn-style btn-medium">CONTINUER</button>
             <button id="btn-leave-pause" class="btn-style btn-medium btn-red">QUITTER LA PARTIE</button>
+        </div>
+    </div>
+
+    <div id="view-credits" class="view">
+        <button id="btn-menu-from-credits" class="btn-style btn-small" style="position: absolute; top: 20px; left: 20px;">MENU</button>
+        <img src="/image/Logo_Toxie.png" alt="Toxie Logo" class="logo">
+        <h1 class="title">CRÉDITS</h1>
+
+        <div class="credits-container">
+            <div class="credit-card">
+                <h2>Nathan PHILIPPE</h2>
+                <p><strong>Groupe :</strong> H</p>
+                <p><strong>Surnom :</strong> Natsey</p>
+                <p><strong>Jeu préféré :</strong> Rocket League</p>
+                <p><strong>Implication :</strong> 33%</p>
+            </div>
+
+            <div class="credit-card">
+                <h2>Ilyes MOBAREK</h2>
+                <p><strong>Groupe :</strong> H</p>
+                <p><strong>Surnom :</strong> XXXX</p>
+                <p><strong>Jeu préféré :</strong> XXX</p>
+                <p><strong>Implication :</strong> 33%</p>
+            </div>
+
+            <div class="credit-card">
+                <h2>Louis HUARD</h2>
+                <p><strong>Groupe :</strong> H</p>
+                <p><strong>Surnom :</strong> XXXX</p>
+                <p><strong>Jeu préféré :</strong> XXX</p>
+                <p><strong>Implication :</strong> 33%</p>
+            </div>
         </div>
     </div>
 

@@ -9,12 +9,9 @@ export class MouseMovementCalculator {
 	readonly DISTANCE_FOR_MIN_SPEED: number = 10;
 
 	handleInput(player: Player, input: MouseMovementInput): Vector2D {
-		console.log('SOURIS');
 		if (input == null) {
 			return new Vector2D(0, 0);
 		}
-
-		console.log('Mouve souris : ' + input);
 
 		const target = new Vector2D(input.targetX, input.targetY);
 		const position = new Vector2D(player.x, player.y);

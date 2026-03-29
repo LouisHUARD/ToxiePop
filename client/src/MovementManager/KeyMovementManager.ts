@@ -8,6 +8,11 @@ export class KeyMovementManager implements MovementManager {
 	left: boolean = false;
 	right: boolean = false;
 
+	keyUp: string = 'z';
+    keyDown: string = 's';
+    keyLeft: string = 'q';
+    keyRight: string = 'd';
+
 	// vX: number = 0;
 	// vY: number = 0;
 
@@ -21,48 +26,29 @@ export class KeyMovementManager implements MovementManager {
 		window.addEventListener('keyup', event => this.handleKeyUpOnCanvas(event));
 	}
 
+	setKey(action: string, key: string) {
+        const lowerKey = key.toLowerCase();
+        if (action === 'up') this.keyUp = lowerKey;
+        if (action === 'down') this.keyDown = lowerKey;
+        if (action === 'left') this.keyLeft = lowerKey;
+        if (action === 'right') this.keyRight = lowerKey;
+    }
+
 	handleKeyDownOnCanvas(event: KeyboardEvent) {
-		switch (event.key) {
-			case 'ArrowRight':
-				event.preventDefault();
-				this.right = true;
-				break;
-			case 'ArrowLeft':
-				event.preventDefault();
-				this.left = true;
-				break;
-			case 'ArrowUp':
-				event.preventDefault();
-				this.up = true;
-				break;
-			case 'ArrowDown':
-				event.preventDefault();
-				this.down = true;
-				break;
-		}
-	}
+        const k = event.key.toLowerCase();
+        if (k === this.keyRight ) { event.preventDefault(); this.right = true; }
+        if (k === this.keyLeft ) { event.preventDefault(); this.left = true; }
+        if (k === this.keyUp ) { event.preventDefault(); this.up = true; }
+        if (k === this.keyDown ) { event.preventDefault(); this.down = true; }
+    }
 
 	handleKeyUpOnCanvas(event: KeyboardEvent) {
-		switch (event.key) {
-			case 'ArrowRight':
-				event.preventDefault();
-				this.right = false;
-				break;
-			case 'ArrowLeft':
-				event.preventDefault();
-				this.left = false;
-				break;
-			case 'ArrowUp':
-				event.preventDefault();
-				this.up = false;
-				break;
-			case 'ArrowDown': {
-				event.preventDefault();
-				this.down = false;
-				break;
-			}
-		}
-	}
+        const k = event.key.toLowerCase();
+        if (k === this.keyRight ) { event.preventDefault(); this.right = false; }
+        if (k === this.keyLeft ) { event.preventDefault(); this.left = false; }
+        if (k === this.keyUp ) { event.preventDefault(); this.up = false; }
+        if (k === this.keyDown ) { event.preventDefault(); this.down = false; }
+    }
 
 	getMoveInputs(): MovementInput | null {
 		return new KeyBoardMovementInput(this.up, this.down, this.left, this.right);

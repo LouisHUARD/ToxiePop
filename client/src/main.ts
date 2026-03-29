@@ -419,9 +419,13 @@ window.addEventListener('keydown', event => {
 	if (!isPlaying || event.repeat || hp <= 0) return; //le event.repeat empeche de tirer un laser en restant appuyé sur espace
 	// if (!isPlaying || hp <= 0) return;
 
-	if (event.key === ' ') {
+	if (event.key === gameSettingsView.shootKey) {
 		event.preventDefault();
 		socket.emit('playerShoots');
+	}
+
+	if (event.key === 'Escape') {
+		socket.emit('requestPause');
 	}
 });
 
@@ -498,3 +502,15 @@ document.getElementById('btn-leave-pause')?.addEventListener('click', e => {
 	socket.emit('leaveGame');
 	animateAndNavigate(e.currentTarget as HTMLElement, 'view-accueil');
 });
+
+// bouton crédits dans l'accueil
+document.getElementById('btn-go-credits')?.addEventListener('click', e => {
+	animateAndNavigate(e.currentTarget as HTMLElement, 'view-credits');
+});
+
+// bouton retour au menu depuis les crédits
+document
+	.getElementById('btn-menu-from-credits')
+	?.addEventListener('click', e => {
+		animateAndNavigate(e.currentTarget as HTMLElement, 'view-accueil');
+	});

@@ -35,6 +35,9 @@ body {
 #view-connexion .logo { width: 280px; }
 #view-accueil .logo { width: 300px; margin-bottom: 20px; }
 #view-profil .logo { width: 250px; }
+#view-credits .logo { width: 300px; margin-bottom: -20px; }
+#view-leaderboard .logo { width: 350px; height: auto; margin-bottom: -10px;} 
+#view-multi .logo { width: 300px; margin-bottom: 20px; }
 
 .title { 
     font-size: 2.8rem; 
@@ -99,6 +102,8 @@ body {
 .btn-profil { top: -20px; right: 15%; }
 .btn-leaderboard { top: 120px; right: 15%; }
 .btn-multi { top: 160px; left: 20%; }
+.btn-credits { top: 260px; right: 15%; }
+.btn-settings { top: 300px; left: 20%; }
 
 #view-game-over .title { color: #ff4d4d; -webkit-text-stroke: 2px #4a0000; }
 .score-display { font-size: 2.5rem; color: #fff; text-shadow: 2px 2px 0 #000; }
@@ -149,11 +154,6 @@ canvas{
     box-sizing: border-box;
 }
 
-#view-leaderboard .logo {
-    width: 350px;
-    height: auto;
-    margin-bottom: -10px;
-}
 
 #view-leaderboard .title {
     color: #4a86e8;
@@ -280,12 +280,6 @@ canvas{
 }
 
 
-#view-multi .logo { 
-    width: 300px; 
-    margin-bottom: 20px; 
-}
-
-
 #pause-notification {
     display: none; 
     position: absolute; 
@@ -321,4 +315,101 @@ canvas{
 
 #pause-timer-text {
     font-size: 2rem;
+}
+
+.credits-container {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    gap: 40px;
+    margin-top: 20px;
+    flex-wrap: wrap; 
+    max-width: 1200px;
+}
+
+.credit-card {
+    background-color: #a3c2e0;
+    border: 6px solid white;
+    border-radius: 40px;
+    padding: 30px 20px;
+    width: 320px;
+    text-align: center;
+    box-shadow: 0px 8px 0px rgba(0,0,0,0.4);
+    transition: transform 0.2s;
+}
+
+.credit-card:hover {
+    transform: translateY(-10px);
+}
+
+.credit-card h2 {
+    font-size: 2.2rem;
+    color: #63a4ff;
+    -webkit-text-stroke: 1.5px black;
+    text-shadow: 0px 3px 0px black;
+    margin-bottom: 25px;
+    letter-spacing: 1px;
+}
+
+.credit-card p {
+    font-size: 1.3rem;
+    color: white;
+    -webkit-text-stroke: 1px black; 
+    margin: 15px 0;
+}
+
+.credit-card strong {
+    color: #63a4ff; 
+    -webkit-text-stroke: 1px black;
+}
+
+#view-settings .logo { width: 300px; margin-bottom: 20px; }
+
+.keybinds-container {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    background: rgba(163, 194, 224, 0.2);
+    padding: 20px 40px;
+    border-radius: 20px;
+    border: 4px solid #a3c2e0;
+    margin-bottom: 20px;
+}
+
+.keybind-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 350px;
+    font-size: 1.5rem;
+    color: white;
+    -webkit-text-stroke: 1.5px black;
+    text-shadow: 0px 3px 0px black;
+}
+
+.keybind-btn {
+    width: 140px;
+    font-size: 1.2rem;
+    padding: 5px;
+    background-color: white;
+    color: #3b5998;
+}
+
+.keybind-btn.waiting {
+    background-color: #5587d6;
+    color: white;
+    border-color: white;
+    animation: pulse 1s infinite;
+}
+
+
+#view-settings button.saveButton {
+    background-color: #a3c2e0;
+    color: #63a4ff;
+    border-color: white;
+}
+
+#view-settings button.saveButton:hover {
+    background-color: #ccdff0;
+    transition: ease 0.3s;
 }
