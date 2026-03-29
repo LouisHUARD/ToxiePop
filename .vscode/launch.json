@@ -10,7 +10,7 @@
 			"request": "launch",
 			"cwd": "${workspaceFolder}",
 			"runtimeExecutable": "npm",
-			"runtimeArgs": ["run-script", "server:watch", "Thomas"],
+			"runtimeArgs": ["run-script", "server:watch"],
 			"skipFiles": [
 				"<node_internals>/**"
 			],

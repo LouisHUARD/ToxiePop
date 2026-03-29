@@ -82,6 +82,8 @@ const io = new IOServer<
 io.on('connection', socket => {
 	console.log(`Nouvelle connexion du client ${socket.id}`);
 
+	const movementCalculator = new MovementCalculator();
+
 	let currentRoomId: string | null = null;
 	let player: Player;
 
@@ -164,8 +166,8 @@ io.on('connection', socket => {
 		if (player && currentRoomId) {
 			const myGame = activeGames.get(currentRoomId); // je recup la gameloop du player qui a demande de bouger
 			if (myGame) {
-				const move = MovementCalculator.handleInput(player, input);
-				const limitedMove = MovementCalculator.limitMovement(
+				const move = movementCalculator.handleInput(player, input);
+				const limitedMove = movementCalculator.limitMovement(
 					player,
 					move,
 					canvas_width,

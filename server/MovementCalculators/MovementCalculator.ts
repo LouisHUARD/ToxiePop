@@ -8,12 +8,13 @@ import { keyboardMovementCalculator } from './KeyboardMovementCalculator.ts';
 import { MouseMovementCalculator } from './MouseMovementCalculator.ts';
 
 export class MovementCalculator {
-	static mouseMovementCalculator: MouseMovementCalculator =
+	mouseMovementCalculator: MouseMovementCalculator =
 		new MouseMovementCalculator();
-	static keyboardMovementCalculator: keyboardMovementCalculator =
+	keyboardMovementCalculator: keyboardMovementCalculator =
 		new keyboardMovementCalculator();
 
-	static limitMovement(
+	constructor() {}
+	limitMovement(
 		entity: Entity,
 		moveRequest: Vector2D,
 		canvas_width: number,
@@ -41,7 +42,7 @@ export class MovementCalculator {
 		return fixedMoveRequest;
 	}
 
-	static handleInput(player: Player, input: MovementInput): Vector2D {
+	handleInput(player: Player, input: MovementInput): Vector2D {
 		if (input.type == 'keyboard') {
 			const keyboardInput = input as KeyBoardMovementInput;
 			return this.keyboardMovementCalculator.handleInput(player, keyboardInput);

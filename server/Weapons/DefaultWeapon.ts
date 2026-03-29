@@ -51,7 +51,7 @@ export class DefaultWeapon extends Weapon {
 	shootLevel2(player: Player) {
 		const bulletList = new Array<Bullet>();
 
-		bulletList.concat(this.shootLevel1(player));
+		bulletList.push(...this.shootLevel1(player));
 
 		// Diagonale Haut
 		bulletList.push(this.createPlayerBullet(player, -10, 7, -3));

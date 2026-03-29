@@ -27,7 +27,7 @@ export class MouseMovementCalculator {
 		let speed = this.getSpeed(distance);
 
 		const speedVector = direction.multiplyBy(speed);
-		console.log(speedVector);
+
 		return speedVector;
 	}
 
