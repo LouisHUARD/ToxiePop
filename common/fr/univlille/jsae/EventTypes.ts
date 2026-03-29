@@ -1,6 +1,6 @@
+import type { MovementInput } from '../MovementInputs/MovementInput.ts';
 import type { Entity } from './Entity.ts';
 import type { Player } from './Player.ts';
-import type { Vector2D } from './Vector2D.ts';
 
 // l'interface pour les scores
 export interface ScoreEntry {
@@ -18,23 +18,23 @@ export interface ServerToClientEvents {
 	updateRoomsList: (rooms: RoomInfo[]) => void;
 
 	pauseRequested: (username: string) => void;
-    gamePaused: () => void;
-    gameResumed: () => void;
-    pauseTimerUpdate: (timeLeft: number) => void;
+	gamePaused: () => void;
+	gameResumed: () => void;
+	pauseTimerUpdate: (timeLeft: number) => void;
 }
 
 export interface ClientToServerEvents {
-	playerRequestsMove: (move: Vector2D) => void;
+	playerRequestsMove: (input: MovementInput) => void;
 	playerShoots: () => void;
 	restartGame: (username: string, sprite: string) => void;
 	requestJoiningGame: (username: string, sprite: string) => void;
 	leaveGame: () => void;
 	requestFullLeaderboard: (filter: 'all' | 'weekly' | 'daily') => void;
 	requestRooms: () => void;
-    createRoom: (username: string, sprite: string, maxPlayers: number) => void;
-    joinRoom: (roomId: string, username: string, sprite: string) => void;
+	createRoom: (username: string, sprite: string, maxPlayers: number) => void;
+	joinRoom: (roomId: string, username: string, sprite: string) => void;
 	requestPause: () => void;
-    requestContinue: () => void;
+	requestContinue: () => void;
 }
 
 export interface InterServerEvents {
@@ -47,9 +47,9 @@ export interface SocketData {
 }
 
 export interface RoomInfo {
-    roomId: string;
-    creatorName: string;
-    sprite: string;
-    currentPlayers: number;
-    maxPlayers: number;
+	roomId: string;
+	creatorName: string;
+	sprite: string;
+	currentPlayers: number;
+	maxPlayers: number;
 }

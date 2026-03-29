@@ -1,4 +1,5 @@
-import { Vector2D } from '../../../common/fr/univlille/jsae/Vector2D.ts';
+import KeyBoardMovementInput from '../../../common/fr/univlille/MovementInputs/KeyBoardMovementInput.ts';
+import type { MovementInput } from '../../../common/fr/univlille/MovementInputs/MovementInput.ts';
 import type { MovementManager } from './MovementManager.ts';
 
 export class KeyMovementManager implements MovementManager {
@@ -63,23 +64,7 @@ export class KeyMovementManager implements MovementManager {
 		}
 	}
 
-	getMoveVector(_position: Vector2D) {
-		let vx = 0;
-		let vy = 0;
-
-		if (this.up) {
-			vy -= 1;
-		}
-		if (this.down) {
-			vy += 1;
-		}
-		if (this.left) {
-			vx -= 1;
-		}
-		if (this.right) {
-			vx += 1;
-		}
-		const direction = new Vector2D(vx, vy).normalize();
-		return direction.multiplyBy(5);
+	getMoveInputs(): MovementInput | null {
+		return new KeyBoardMovementInput(this.up, this.down, this.left, this.right);
 	}
 }

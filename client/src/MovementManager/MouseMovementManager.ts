@@ -1,10 +1,14 @@
 import { Vector2D } from '../../../common/fr/univlille/jsae/Vector2D.ts';
+import MouseMovementInput from '../../../common/fr/univlille/MovementInputs/MouseMovementInput.ts';
+import type { MovementInput } from '../../../common/fr/univlille/MovementInputs/MovementInput.ts';
 import type { MovementManager } from './MovementManager.ts';
 
 //https://stackoverflow.com/questions/75214983/why-is-my-drawing-canvas-offset-within-the-page
 
 export class MouseMovementManager implements MovementManager {
-	target: Vector2D | null;
+	targetX: number | null;
+	targetY: number | null;
+
 	canvas: HTMLCanvasElement;
 
 	readonly MIN_SPEED: number = 2;
@@ -13,7 +17,8 @@ export class MouseMovementManager implements MovementManager {
 	readonly DISTANCE_FOR_MIN_SPEED: number = 10;
 
 	constructor(canvas: HTMLCanvasElement) {
-		this.target = null;
+		this.targetX = null;
+		this.targetY = null;
 		this.canvas = canvas;
 		canvas.addEventListener('mousemove', (event: MouseEvent) => {
 			this.handleMouseMoveOnCanvas(event);
@@ -30,49 +35,14 @@ export class MouseMovementManager implements MovementManager {
 		const target_y =
 			(event.clientY - limites.top) * (this.canvas.height / limites.height);
 
-		this.target = new Vector2D(target_x, target_y);
+		this.targetX = target_x;
+		this.targetY = target_y;
 	}
 
-	getMoveVector(position: Vector2D): Vector2D {
-		if (this.target == null) {
-			return new Vector2D(0, 0);
+	getMoveInputs(): MovementInput | null {
+		if (this.targetX && this.targetY) {
+			return new MouseMovementInput(this.targetX, this.targetY);
 		}
-		const distanceVector = this.target.substract(position);
-		const distance = distanceVector.r;
-
-		if (distance <= 2) {
-			return new Vector2D(0, 0);
-		}
-
-		const direction = distanceVector.normalize();
-
-		let speed = this.getSpeed(distance);
-
-		const speedVector = direction.multiplyBy(speed);
-		return speedVector;
-	}
-
-	getSpeed(distance: number) {
-		if (distance <= this.MIN_SPEED) {
-			return distance;
-		}
-		if (distance > this.DISTANCE_FOR_MAX_SPEED) {
-			return this.MAX_SPEED;
-		}
-
-		const t =
-			(distance - this.DISTANCE_FOR_MIN_SPEED) /
-			(this.DISTANCE_FOR_MAX_SPEED - this.DISTANCE_FOR_MIN_SPEED);
-
-		return (
-			this.MIN_SPEED + this.easeOutQuad(t) * (this.MAX_SPEED - this.MIN_SPEED)
-		);
-	}
-
-	// https://easings.net/#easeOutQuad
-
-	easeOutQuad(t: number) {
-		//Donne pourcentage
-		return 1 - (1 - t) ** 2;
+		return null;
 	}
 }

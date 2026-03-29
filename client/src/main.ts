@@ -10,11 +10,10 @@ import { AssetManager } from './AssetManager.ts';
 import { KeyMovementManager } from './MovementManager/KeyMovementManager.ts';
 import { MouseMovementManager } from './MovementManager/MouseMovementManager.ts';
 import type { Player } from '../../common/fr/univlille/jsae/Player.ts';
-import { Vector2D } from '../../common/fr/univlille/jsae/Vector2D.ts';
 import type { ScoreEntry } from '../../common/fr/univlille/jsae/EventTypes.ts';
 import { GameSettingsView } from './Views/GameSettingsView.ts';
-import { SettingsManager } from './SettingsManager.ts';
 import type { MovementManager } from './MovementManager/MovementManager.ts';
+import { EntityRenderer } from './Renderers/EntityRenderes.ts';
 
 AssetManager.loadAll();
 
@@ -39,31 +38,33 @@ const profilPseudoInput = document.getElementById(
 const canvas = document.querySelector<HTMLCanvasElement>('.gameCanvas')!,
 	context = canvas.getContext('2d')!;
 
+const entityRenderer = new EntityRenderer(context);
+
 function updateCharImage() {
 	if (charDisplayLogin) charDisplayLogin.src = characters[globalCharIndex];
 	if (charDisplayProfil) charDisplayProfil.src = characters[globalCharIndex];
 }
 
-// bouton fleche droite dans login 
+// bouton fleche droite dans login
 document.getElementById('btn-next-login')?.addEventListener('click', () => {
 	globalCharIndex = (globalCharIndex + 1) % characters.length;
 	updateCharImage();
 });
 
-// bouton fleche gauche dans login 
+// bouton fleche gauche dans login
 document.getElementById('btn-prev-login')?.addEventListener('click', () => {
 	globalCharIndex =
 		(globalCharIndex - 1 + characters.length) % characters.length;
 	updateCharImage();
 });
 
-// bouton fleche droite dans profil 
+// bouton fleche droite dans profil
 document.getElementById('btn-next-profil')?.addEventListener('click', () => {
 	globalCharIndex = (globalCharIndex + 1) % characters.length;
 	updateCharImage();
 });
 
-// bouton fleche gauche dans profil 
+// bouton fleche gauche dans profil
 document.getElementById('btn-prev-profil')?.addEventListener('click', () => {
 	globalCharIndex =
 		(globalCharIndex - 1 + characters.length) % characters.length;
@@ -114,37 +115,44 @@ document.getElementById('btn-solo')?.addEventListener('click', e => {
 	isPlaying = true;
 	hasSpawned = false;
 	socket.emit('requestJoiningGame', globalPseudo, 'perso' + globalCharIndex);
-	animateAndNavigate(e.currentTarget as HTMLElement, 'view-game', initGame);
+	// animateAndNavigate(e.currentTarget as HTMLElement, 'view-game', initGame);
+	animateAndNavigate(e.currentTarget as HTMLElement, 'view-game');
 });
 
 // bouton multi dans l'accueil
 document.getElementById('btn-multi')?.addEventListener('click', e => {
-    socket.emit('requestRooms'); // On demande les rooms au serveur
-    animateAndNavigate(e.currentTarget as HTMLElement, 'view-multi');
+	socket.emit('requestRooms'); // On demande les rooms au serveur
+	animateAndNavigate(e.currentTarget as HTMLElement, 'view-multi');
 });
 
 // bouton menu dans le multi
 document.getElementById('btn-menu-from-multi')?.addEventListener('click', e => {
-    animateAndNavigate(e.currentTarget as HTMLElement, 'view-accueil');
+	animateAndNavigate(e.currentTarget as HTMLElement, 'view-accueil');
 });
 
 // bouton creer room dans multi
 document.getElementById('btn-create-room')?.addEventListener('click', e => {
-    // On demande le nombre de joueurs max
-    const max = prompt("Combien de joueurs maximum ?", "4"); // une petite fenêtre s'affiche et on répond
-    if (max) {
-        isPlaying = true;
-        hasSpawned = false;
-        socket.emit('createRoom', globalPseudo, 'perso' + globalCharIndex, parseInt(max));
-        animateAndNavigate(e.currentTarget as HTMLElement, 'view-game', initGame);
-    }
+	// On demande le nombre de joueurs max
+	const max = prompt('Combien de joueurs maximum ?', '4'); // une petite fenêtre s'affiche et on répond
+	if (max) {
+		isPlaying = true;
+		hasSpawned = false;
+		socket.emit(
+			'createRoom',
+			globalPseudo,
+			'perso' + globalCharIndex,
+			parseInt(max)
+		);
+		// animateAndNavigate(e.currentTarget as HTMLElement, 'view-game', initGame);
+		animateAndNavigate(e.currentTarget as HTMLElement, 'view-game');
+	}
 });
 
 // bouton rejouer
 document.getElementById('btn-replay')?.addEventListener('click', e => {
 	isPlaying = true;
 	hasSpawned = false;
-	socket.emit('restartGame',globalPseudo, 'perso' + globalCharIndex);
+	socket.emit('restartGame', globalPseudo, 'perso' + globalCharIndex);
 	animateAndNavigate(e.currentTarget as HTMLElement, 'view-game');
 });
 
@@ -207,8 +215,6 @@ const kmm = new KeyMovementManager(window);
 const mmm = new MouseMovementManager(canvas);
 const gameSettingsView = new GameSettingsView(settings, kmm, mmm);
 
-SettingsManager.setMovementManager(kmm);
-
 const socket: Socket<ServerToClientEvents, ClientToServerEvents> = io(
 	window.location.hostname + ':8080'
 );
@@ -249,51 +255,55 @@ socket.on('sendFullLeaderboard', scores => {
 	}
 });
 
-
 // met à jour la liste des rooms disponibles et gère si on la rejoint
-socket.on('updateRoomsList', (rooms) => {
-    const container = document.getElementById('rooms-list');
-    if (!container) return;
-    
-    container.innerHTML = ''; // On vide l'ancienne liste
+socket.on('updateRoomsList', rooms => {
+	const container = document.getElementById('rooms-list');
+	if (!container) return;
 
-    rooms.forEach(room => {
-        const roomDiv = document.createElement('div');
-        roomDiv.className = 'room-card';
+	container.innerHTML = ''; // On vide l'ancienne liste
+
+	rooms.forEach(room => {
+		const roomDiv = document.createElement('div');
+		roomDiv.className = 'room-card';
 		const isFull = room.currentPlayers >= room.maxPlayers; // si la partie est full
 		let statusText;
-		if(isFull){
+		if (isFull) {
 			statusText = `<span>COMPLET</span>`; // on affiche complet si elle est full
-		}
-		else{
+		} else {
 			statusText = `${room.currentPlayers} / ${room.maxPlayers} JOUEURS`; // sinon on affiche le nombre de joueur en parti/NbMaxJoueur
 		}
-        roomDiv.innerHTML = `
+		roomDiv.innerHTML = `
             <h3>ROOM DE<br>${room.creatorName}</h3>
             <p>${statusText}</p>
             <img src="${room.sprite}" alt="Sprite" width="80">
         `; // création du html de l'affichage de la liste de room
-        
-		if (isFull) {
-            roomDiv.style.filter = "grayscale(100%)"; // On met la carte en noir et blanc
-            roomDiv.style.opacity = "0.5";           // On la rend un peu transparente
-            roomDiv.style.cursor = "not-allowed";    // On met un curseur "interdit"
-        }
 
-        roomDiv.onclick = () => { // au click sur la room
+		if (isFull) {
+			roomDiv.style.filter = 'grayscale(100%)'; // On met la carte en noir et blanc
+			roomDiv.style.opacity = '0.5'; // On la rend un peu transparente
+			roomDiv.style.cursor = 'not-allowed'; // On met un curseur "interdit"
+		}
+
+		roomDiv.onclick = () => {
+			// au click sur la room
 			if (isFull) {
-                alert("Cette room est déjà pleine !"); // envoie une alerte si on veut rejoindre une game full
-                return;
-            }
-            isPlaying = true;
-            hasSpawned = false;
-            socket.emit('joinRoom', room.roomId, globalPseudo, 'perso' + globalCharIndex);
-            navigateTo('view-game');
-            initGame();
-        };
-        
-        container.appendChild(roomDiv);
-    });
+				alert('Cette room est déjà pleine !'); // envoie une alerte si on veut rejoindre une game full
+				return;
+			}
+			isPlaying = true;
+			hasSpawned = false;
+			socket.emit(
+				'joinRoom',
+				room.roomId,
+				globalPseudo,
+				'perso' + globalCharIndex
+			);
+			navigateTo('view-game');
+			// initGame();
+		};
+
+		container.appendChild(roomDiv);
+	});
 });
 
 let entities: Entity[] = new Array<Entity>();
@@ -318,24 +328,24 @@ socket.on('sendEntitiesPositions', (serverEntites, playerList) => {
 	}
 });
 
-
-socket.on('gameOver', (kills, time) => { // c'est la vrai game over qui était gerer au dessus avant dans sendEntitiesPositions
-    isPlaying = false; 
-    hasSpawned = false;
+socket.on('gameOver', (kills, time) => {
+	// c'est la vrai game over qui était gerer au dessus avant dans sendEntitiesPositions
+	isPlaying = false;
+	hasSpawned = false;
 	const statsHTML = document.getElementById('game-over-score');
-    if (statsHTML) {
-        const minutes = Math.floor(time / 60);
-        const seconds = time % 60;
+	if (statsHTML) {
+		const minutes = Math.floor(time / 60);
+		const seconds = time % 60;
 		let timeStr;
-		if(minutes>0){
+		if (minutes > 0) {
 			timeStr = `${minutes}m ${seconds}s`;
-		}
-		else{
+		} else {
 			timeStr = `${seconds}s`;
 		}
 		// affichage du score, temps en game, et nombre de kill
-		statsHTML.innerHTML = `SCORE : ${currentScore} <br><br> TEMPS : ${timeStr} <br> ÉLIMINATIONS : ${kills}`;}
-    navigateTo('view-game-over'); 
+		statsHTML.innerHTML = `SCORE : ${currentScore} <br><br> TEMPS : ${timeStr} <br> ÉLIMINATIONS : ${kills}`;
+	}
+	navigateTo('view-game-over');
 });
 
 socket.on('startRendering', () => {
@@ -345,10 +355,10 @@ socket.on('startRendering', () => {
 function movePlayer() {
 	if (!isPlaying) return;
 	if (player != null) {
-		let mm: MovementManager = SettingsManager.getMovementManager();
-		let move = mm.getMoveVector(new Vector2D(player.x, player.y));
-		if (!move.isNull()) {
-			socket.emit('playerRequestsMove', move);
+		let mm: MovementManager = gameSettingsView.getMovementManager();
+		let moveInput = mm.getMoveInputs();
+		if (moveInput) {
+			socket.emit('playerRequestsMove', moveInput);
 		}
 	}
 }
@@ -383,7 +393,7 @@ function render() {
 	}
 	// image = AssetManager.getImage(`perso${globalCharIndex}`);
 	entities.forEach(entity => {
-		renderEntity(entity);
+		entityRenderer.renderEntity(entity);
 	});
 
 	if (isPlaying) {
@@ -405,53 +415,9 @@ function render() {
 	requestAnimationFrame(render);
 }
 
-
-function renderEntity(entity: Entity) {
-    const spritesheet = AssetManager.getImage(entity.sprite_name);
-
-	// On considère que les coordonnées d'une entité correspondent à son centre, donc on calcule les coordonnées du coin supérieur gauche pour le dessin
-    const topLeftX = entity.x - entity.width / 2;
-    const topLeftY = entity.y - entity.height / 2;
-
-    //Si l'image n'est pas chargée
-    if (!spritesheet) {
-        drawHitBox(entity);
-        return; 
-    }
-
-	// on recupère le nombre de frames et la frame actuelle de l'entité
-    const frames = entity.totalFrames || 1;
-    const current = entity.currentFrame || 0;
-
-    if (frames === 1) {
-        // Dessin classique
-        context.drawImage(spritesheet, topLeftX, topLeftY, entity.width, entity.height);
-    } else {
-        // Dessin de l'animation
-        const frameWidth = spritesheet.width / frames;
-        const frameHeight = spritesheet.height;
-        const srcX = current * frameWidth;
-
-        context.drawImage(
-            spritesheet, 
-            srcX, 0,                   
-            frameWidth, frameHeight,    
-            topLeftX, topLeftY,         
-            entity.width, entity.height  
-        );
-    }
-
-    drawHitBox(entity);
-}
-
-function drawHitBox(entity: Entity) {
-    const topLeftX = entity.x - entity.width / 2;
-    const topLeftY = entity.y - entity.height / 2;
-    
-    context.strokeRect(topLeftX, topLeftY, entity.width, entity.height);
-}
 window.addEventListener('keydown', event => {
 	if (!isPlaying || event.repeat || hp <= 0) return; //le event.repeat empeche de tirer un laser en restant appuyé sur espace
+	// if (!isPlaying || hp <= 0) return;
 
 	if (event.key === ' ') {
 		event.preventDefault();
@@ -459,71 +425,76 @@ window.addEventListener('keydown', event => {
 	}
 });
 
-function initGame() {
-	requestAnimationFrame(render);
-}
+// function initGame() {
+// 	requestAnimationFrame(render);
+// }
 
 // gestion de la pause
 const pauseView = document.getElementById('view-pause');
 const pauseNotif = document.getElementById('pause-notification');
 const pauseNotifText = document.getElementById('pause-notif-text');
 const pauseTimerText = document.getElementById('pause-timer-text');
-const btnContinuePause = document.getElementById('btn-continue-pause') as HTMLButtonElement;
+const btnContinuePause = document.getElementById(
+	'btn-continue-pause'
+) as HTMLButtonElement;
 
 // Appuyer sur ECHAP pour demander la pause
 window.addEventListener('keydown', event => {
-    if (!isPlaying || hp <= 0) return;
-    
-    if (event.key === 'Escape') { 
-        socket.emit('requestPause');
-    }
+	if (!isPlaying || hp <= 0) return;
+
+	if (event.key === 'Escape') {
+		socket.emit('requestPause');
+	}
 });
 
 // Quelqu'un a demandé la pause
-socket.on('pauseRequested', (username) => {
-    if (pauseNotif && pauseNotifText) {
-        pauseNotifText.innerText = `${username} demande une pause... (Échap pour accepter)`;
-        pauseNotif.style.display = 'block';
-        
-        // On cache la notif après 5 secondes
-        setTimeout(() => { pauseNotif.style.display = 'none'; }, 5000);
-    }
+socket.on('pauseRequested', username => {
+	if (pauseNotif && pauseNotifText) {
+		pauseNotifText.innerText = `${username} demande une pause... (Échap pour accepter)`;
+		pauseNotif.style.display = 'block';
+
+		// On cache la notif après 5 secondes
+		setTimeout(() => {
+			pauseNotif.style.display = 'none';
+		}, 5000);
+	}
 });
 
 // Tout le monde a fait pause
 socket.on('gamePaused', () => {
-    if (pauseNotif) pauseNotif.style.display = 'none';
-    if (pauseView) pauseView.style.display = 'flex';
-	if (pauseTimerText) pauseTimerText.innerText = "Reprise automatique dans 30s";
-    if (btnContinuePause) {
-        btnContinuePause.disabled = false;
-    }
+	if (pauseNotif) pauseNotif.style.display = 'none';
+	if (pauseView) pauseView.style.display = 'flex';
+	if (pauseTimerText) pauseTimerText.innerText = 'Reprise automatique dans 30s';
+	if (btnContinuePause) {
+		btnContinuePause.disabled = false;
+	}
 });
 
 // Mise à jour du chrono des 30 secondes
-socket.on('pauseTimerUpdate', (timeLeft) => {
-    if (pauseTimerText) pauseTimerText.innerText = `Reprise automatique dans ${timeLeft}s`;
+socket.on('pauseTimerUpdate', timeLeft => {
+	if (pauseTimerText)
+		pauseTimerText.innerText = `Reprise automatique dans ${timeLeft}s`;
 });
 
 // La partie reprend
 socket.on('gameResumed', () => {
-    if (pauseView){
+	if (pauseView) {
 		pauseView.style.display = 'none';
-		btnContinuePause.innerText = "CONTINUER";
+		btnContinuePause.innerText = 'CONTINUER';
 	}
 });
 
 // Clic sur Continuer
 btnContinuePause?.addEventListener('click', () => {
-    socket.emit('requestContinue');
-    btnContinuePause.innerText = "En attente des autres...";
-    btnContinuePause.disabled = true;
+	socket.emit('requestContinue');
+	btnContinuePause.innerText = 'En attente des autres...';
+	btnContinuePause.disabled = true;
 });
 
 // Clic sur Quitter depuis la pause
 document.getElementById('btn-leave-pause')?.addEventListener('click', e => {
-    if (pauseView) pauseView.style.display = 'none';
-    isPlaying = false; 
-    socket.emit('leaveGame'); 
-    animateAndNavigate(e.currentTarget as HTMLElement, 'view-accueil');
+	if (pauseView) pauseView.style.display = 'none';
+	isPlaying = false;
+	socket.emit('leaveGame');
+	animateAndNavigate(e.currentTarget as HTMLElement, 'view-accueil');
 });

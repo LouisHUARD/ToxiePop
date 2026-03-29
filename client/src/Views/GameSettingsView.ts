@@ -1,12 +1,13 @@
 import { animateAndNavigate } from '../main.ts';
 import { KeyMovementManager } from '../MovementManager/KeyMovementManager.ts';
 import { MouseMovementManager } from '../MovementManager/MouseMovementManager.ts';
-import { SettingsManager } from '../SettingsManager.ts';
+import type { MovementManager } from '../MovementManager/MovementManager.ts';
 
 export class GameSettingsView {
 	rootElement: Element;
 	#keyboard: KeyMovementManager;
 	#mouse: MouseMovementManager;
+	movementManager: MovementManager;
 
 	constructor(
 		element: Element,
@@ -16,6 +17,7 @@ export class GameSettingsView {
 		this.rootElement = element;
 		this.#keyboard = keyboardManager;
 		this.#mouse = mouseManager;
+		this.movementManager = keyboardManager;
 		this.setUpButtons();
 	}
 
@@ -25,7 +27,7 @@ export class GameSettingsView {
 		const saveChoice = this.rootElement.querySelector('.saveButton')!;
 		mouseChoice.addEventListener('click', event => {
 			event.preventDefault();
-			SettingsManager.setMovementManager(this.#mouse);
+			this.movementManager = this.#mouse;
 
 			mouseChoice.classList.add('selected');
 			keyboardChoice.classList.remove('selected');
@@ -33,7 +35,7 @@ export class GameSettingsView {
 
 		keyboardChoice.addEventListener('click', event => {
 			event.preventDefault();
-			SettingsManager.setMovementManager(this.#keyboard);
+			this.movementManager = this.#keyboard;
 
 			keyboardChoice.classList.add('selected');
 			mouseChoice.classList.remove('selected');
@@ -42,5 +44,9 @@ export class GameSettingsView {
 			event.preventDefault();
 			animateAndNavigate(event.currentTarget as HTMLElement, 'view-accueil');
 		});
+	}
+
+	getMovementManager() {
+		return this.movementManager;
 	}
 }
