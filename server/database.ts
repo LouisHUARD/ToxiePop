@@ -29,10 +29,10 @@ export function getTopScores(filter: 'all' | 'weekly' | 'daily',callback: (err: 
     let query = "SELECT pseudo, score, date FROM leaderboard ";
     
     if (filter === 'daily') {
-        query += "WHERE date >= datetime('now', '-1 day') ";
+        query += "WHERE date >= date('now') ";
     } 
     else if (filter === 'weekly') {
-        query += "WHERE date >= datetime('now', '-7 days') ";
+        query += "WHERE date >= date('now', '-7 days') ";
     }
     
     query += "ORDER BY score DESC LIMIT 10";

@@ -367,6 +367,8 @@ export class GameLoop {
 						p.hp -= 1;
 						bulletHit = true;
 						if (p.hp <= 0) {
+							this.deadPlayers.push(p);
+                            saveScore(p.username, p.score);
 							this.removeEntityFromGlobals(p);
 							this.gameOver();
 						}
