@@ -14,189 +14,14 @@ import { GameSettingsView } from './Views/GameSettingsView.ts';
 import type { MovementManager } from './MovementManager/MovementManager.ts';
 import { EntityRenderer } from './Renderers/EntityRenderes.ts';
 import { LeaderboardView } from './Views/LeaderboardView.ts';
+import { UIManager } from './UIManager.ts';
 
 AssetManager.loadAll();
-
-let globalPseudo = 'JOUEUR 1';
-let globalCharIndex = 0;
-const characters = [
-	'/image/perso1.png',
-	'/image/perso2.png',
-	'/image/perso3.png',
-];
-const charDisplayLogin = document.getElementById(
-	'character-display-login'
-) as HTMLImageElement;
-const charDisplayProfil = document.getElementById(
-	'character-display-profil'
-) as HTMLImageElement;
-const inputPseudo = document.getElementById('pseudo-input') as HTMLInputElement;
-const profilPseudoInput = document.getElementById(
-	'profil-pseudo-input'
-) as HTMLInputElement;
 
 const canvas = document.querySelector<HTMLCanvasElement>('.gameCanvas')!,
 	context = canvas.getContext('2d')!;
 
 const entityRenderer = new EntityRenderer(context);
-
-function updateCharImage() {
-	if (charDisplayLogin) charDisplayLogin.src = characters[globalCharIndex];
-	if (charDisplayProfil) charDisplayProfil.src = characters[globalCharIndex];
-}
-
-function setupCharacterSlider(nextBtnId: string, prevBtnId: string) {
-    document.getElementById(nextBtnId)?.addEventListener('click', () => {
-        globalCharIndex = (globalCharIndex + 1) % characters.length;
-        updateCharImage();
-    });
-    document.getElementById(prevBtnId)?.addEventListener('click', () => {
-        globalCharIndex = (globalCharIndex - 1 + characters.length) % characters.length;
-        updateCharImage();
-    });
-}
-
-setupCharacterSlider('btn-next-login', 'btn-prev-login');
-setupCharacterSlider('btn-next-profil', 'btn-prev-profil');
-
-
-//Regrouper ?
-export function animateAndNavigate(
-	buttonElement: HTMLElement,
-	viewId: string,
-	callback: Function | null = null
-) {
-	buttonElement.classList.add('bubble-explode');
-	buttonElement.blur(); // on retire le focus sur le bouton sinon y'avais des bug après dans la partie
-	setTimeout(() => {
-		if (viewId === 'view-game' && !isPlaying) return; // Sans ca, bug quand on clique sur solo, le mode rejouer peut apparaitre 1 sec
-		navigateTo(viewId);
-		buttonElement.classList.remove('bubble-explode');
-		if (callback) callback();
-	}, 300);
-}
-
-// bouton continuer dans le login
-document.getElementById('btn-continue')?.addEventListener('click', e => {
-	if (inputPseudo.value.trim() !== '') globalPseudo = inputPseudo.value;
-	animateAndNavigate(e.currentTarget as HTMLElement, 'view-accueil');
-});
-
-// bouton profil dans l'accueil
-document.getElementById('btn-profil')?.addEventListener('click', e => {
-	profilPseudoInput.value = globalPseudo;
-	animateAndNavigate(e.currentTarget as HTMLElement, 'view-profil');
-});
-
-// bouton valider et retour dans le profil
-document.getElementById('btn-profile-menu')?.addEventListener('click', e => {
-	if (profilPseudoInput.value.trim() !== '')
-		globalPseudo = profilPseudoInput.value;
-	animateAndNavigate(e.currentTarget as HTMLElement, 'view-accueil');
-});
-
-let isPlaying = false;
-let hasSpawned = false; // le hasSpawned est la car j'avais un soucis pour l'affichage du gameOver
-
-function getSelectedDifficulty(): 'easy' | 'medium' | 'hard' {
-    const select = document.getElementById('difficulty-select') as HTMLSelectElement;
-    return (select?.value as 'easy' | 'medium' | 'hard') || 'medium';
-}
-
-// bouton solo dans l'accueil
-document.getElementById('btn-solo')?.addEventListener('click', e => {
-    isPlaying = true;
-    hasSpawned = false;
-    const diff = getSelectedDifficulty();
-    socket.emit('requestJoiningGame', globalPseudo, 'perso' + globalCharIndex, diff);
-    animateAndNavigate(e.currentTarget as HTMLElement, 'view-game');
-});
-
-// bouton multi dans l'accueil
-document.getElementById('btn-multi')?.addEventListener('click', e => {
-	socket.emit('requestRooms'); // On demande les rooms au serveur
-	animateAndNavigate(e.currentTarget as HTMLElement, 'view-multi');
-});
-
-// bouton menu dans le multi
-document.getElementById('btn-menu-from-multi')?.addEventListener('click', e => {
-	animateAndNavigate(e.currentTarget as HTMLElement, 'view-accueil');
-});
-
-// bouton creer room dans multi
-document.getElementById('btn-create-room')?.addEventListener('click', e => {
-	// On demande le nombre de joueurs max
-	const max = prompt('Combien de joueurs maximum ?', '4'); // une petite fenêtre s'affiche et on répond
-	if (max) {
-        isPlaying = true;
-        hasSpawned = false;
-        const diff = getSelectedDifficulty();
-        socket.emit('createRoom', globalPseudo, 'perso' + globalCharIndex, parseInt(max), diff);
-        animateAndNavigate(e.currentTarget as HTMLElement, 'view-game');
-    }
-});
-
-// bouton rejouer
-document.getElementById('btn-replay')?.addEventListener('click', e => {
-	isPlaying = true;
-	hasSpawned = false;
-	socket.emit('restartGame', globalPseudo, 'perso' + globalCharIndex);
-	animateAndNavigate(e.currentTarget as HTMLElement, 'view-game');
-});
-
-// bouton menu dans le game over
-document.getElementById('btn-menu-from-game')?.addEventListener('click', e => {
-	isPlaying = false; // On bloque les actions du joueur
-	socket.emit('leaveGame'); // On envoie qu'on a quitté le jeu
-	animateAndNavigate(e.currentTarget as HTMLElement, 'view-accueil');
-});
-
-// bouton paramètre dans l'accueil
-document.querySelector('#btn-go-settings')!.addEventListener('click', event => {
-	isPlaying = false;
-	animateAndNavigate(event.currentTarget as HTMLElement, 'view-settings');
-});
-
-function loadLeaderboard(
-	filter: 'all' | 'weekly' | 'daily',
-	clickedBtnId: string
-) {
-	document
-		.querySelectorAll('.tab-btn')
-		.forEach(btn => btn.classList.remove('active'));
-	const activeBtn = document.getElementById(clickedBtnId);
-	if (activeBtn) activeBtn.classList.add('active');
-	socket.emit('requestFullLeaderboard', filter);
-}
-
-// Les onglets dans le score
-document
-	.getElementById('btn-tab-weekly')
-	?.addEventListener('click', () =>
-		loadLeaderboard('weekly', 'btn-tab-weekly')
-	);
-document
-	.getElementById('btn-tab-all')
-	?.addEventListener('click', () => loadLeaderboard('all', 'btn-tab-all'));
-document
-	.getElementById('btn-tab-daily')
-	?.addEventListener('click', () => loadLeaderboard('daily', 'btn-tab-daily'));
-
-document.getElementById('btn-go-leaderboard')?.addEventListener('click', e => {
-	// All time par default
-	loadLeaderboard('all', 'btn-tab-all');
-	animateAndNavigate(e.currentTarget as HTMLElement, 'view-leaderboard');
-});
-
-// bouton classement dans l'accueil
-document
-	.getElementById('btn-menu-from-leaderboard')
-	?.addEventListener('click', e => {
-		animateAndNavigate(e.currentTarget as HTMLElement, 'view-accueil');
-	});
-
-// let image: HTMLImageElement;
-// AssetManager.loadAll().then(() => (image = AssetManager.getImage('perso0')));
 
 const settings = document.querySelector('#view-settings')!;
 const kmm = new KeyMovementManager(window);
@@ -207,6 +32,7 @@ const socket: Socket<ServerToClientEvents, ClientToServerEvents> = io(
 	window.location.hostname + ':8080'
 );
 
+UIManager.initEvents(socket);
 new LeaderboardView(socket);
 
 // met à jour la liste des rooms disponibles et gère si on la rejoint
@@ -250,13 +76,13 @@ socket.on('updateRoomsList', rooms => {
 				alert('Cette room est déjà pleine !'); // envoie une alerte si on veut rejoindre une game full
 				return;
 			}
-			isPlaying = true;
-			hasSpawned = false;
+			UIManager.isPlaying = true;
+			UIManager.hasSpawned = false;
 			socket.emit(
 				'joinRoom',
 				room.roomId,
-				globalPseudo,
-				'perso' + globalCharIndex
+				UIManager.globalPseudo,
+				'perso' + UIManager.globalCharIndex
 			);
 			navigateTo('view-game');
 			// initGame();
@@ -274,15 +100,15 @@ let hp = 1;
 socket.on('sendEntitiesPositions', (serverEntites, playerList) => {
 	entities = serverEntites;
 
-	if (isPlaying) {
+	if (UIManager.isPlaying) {
 		let playerReceived = playerList.find(p => p.id === socket.id);
 
 		if (playerReceived) {
 			player = playerReceived;
 			currentScore = player.score;
 			hp = player.hp;
-			hasSpawned = true;
-		} else if (hasSpawned) {
+			UIManager.hasSpawned = true;
+		} else if (UIManager.hasSpawned) {
 			hp = 0; // au lieu de faire la gameOver on met les hp à 0 comme si il est spectateur
 		}
 	}
@@ -290,8 +116,8 @@ socket.on('sendEntitiesPositions', (serverEntites, playerList) => {
 
 socket.on('gameOver', (kills, time) => {
 	// c'est la vrai game over qui était gerer au dessus avant dans sendEntitiesPositions
-	isPlaying = false;
-	hasSpawned = false;
+	UIManager.isPlaying = false;
+	UIManager.hasSpawned = false;
 	const statsHTML = document.getElementById('game-over-score');
 	if (statsHTML) {
 		const minutes = Math.floor(time / 60);
@@ -313,7 +139,7 @@ socket.on('startRendering', () => {
 });
 
 function movePlayer() {
-	if (!isPlaying) return;
+	if (!UIManager.isPlaying) return;
 	if (player != null) {
 		let mm: MovementManager = gameSettingsView.getMovementManager();
 		let moveInput = mm.getMoveInputs();
@@ -356,7 +182,7 @@ function render() {
 		entityRenderer.renderEntity(entity);
 	});
 
-	if (isPlaying) {
+	if (UIManager.isPlaying) {
 		if (infoGame) {
 			if (player) {
                 let affichageCoeurs = '';
@@ -369,9 +195,9 @@ function render() {
                         affichageCoeurs += '🤍 ';
                     }
                 }
-                infoGame.innerText = `${globalPseudo} | Score: ${currentScore} | ${affichageCoeurs}`;
+                infoGame.innerText = `${UIManager.globalPseudo} | Score: ${currentScore} | ${affichageCoeurs}`;
             } else {
-                infoGame.innerText = `${globalPseudo} | Score: 0 | ❤️ ❤️ ❤️ ❤️`;
+                infoGame.innerText = `${UIManager.globalPseudo} | Score: 0 | ❤️ ❤️ ❤️ ❤️`;
             }
 		}
 	}
@@ -379,7 +205,7 @@ function render() {
 }
 
 window.addEventListener('keydown', event => {
-	if (!isPlaying || event.repeat || hp <= 0) return; //le event.repeat empeche de tirer un laser en restant appuyé sur espace
+	if (!UIManager.isPlaying || event.repeat || hp <= 0) return; //le event.repeat empeche de tirer un laser en restant appuyé sur espace
 	// if (!isPlaying || hp <= 0) return;
 
 	if (event.key === gameSettingsView.shootKey) {
@@ -441,30 +267,3 @@ socket.on('gameResumed', () => {
 		btnContinuePause.innerText = 'CONTINUER';
 	}
 });
-
-// Clic sur Continuer
-btnContinuePause?.addEventListener('click', () => {
-	socket.emit('requestContinue');
-	btnContinuePause.innerText = 'En attente des autres...';
-	btnContinuePause.disabled = true;
-});
-
-// Clic sur Quitter depuis la pause
-document.getElementById('btn-leave-pause')?.addEventListener('click', e => {
-	if (pauseView) pauseView.style.display = 'none';
-	isPlaying = false;
-	socket.emit('leaveGame');
-	animateAndNavigate(e.currentTarget as HTMLElement, 'view-accueil');
-});
-
-// bouton crédits dans l'accueil
-document.getElementById('btn-go-credits')?.addEventListener('click', e => {
-	animateAndNavigate(e.currentTarget as HTMLElement, 'view-credits');
-});
-
-// bouton retour au menu depuis les crédits
-document
-	.getElementById('btn-menu-from-credits')
-	?.addEventListener('click', e => {
-		animateAndNavigate(e.currentTarget as HTMLElement, 'view-accueil');
-	});

@@ -18,11 +18,12 @@ export class EntityRenderer {
 		const topLeftY = entity.y - entity.height / 2;
 
 		//Si l'image n'est pas chargée
+		/*
 		if (!spritesheet) {
 			this.drawHitBox(entity);
 			return;
 		}
-
+		*/
 		// on recupère le nombre de frames et la frame actuelle de l'entité
 		const frames = entity.totalFrames || 1;
 		const current = entity.currentFrame || 0;
@@ -63,16 +64,16 @@ export class EntityRenderer {
 			this.drawHPBar(monster);
 		}
 
-		this.drawHitBox(entity);
+		//this.drawHitBox(entity);
 	}
-
+/*
 	drawHitBox(entity: Entity) {
 		const topLeftX = entity.x - entity.width / 2;
 		const topLeftY = entity.y - entity.height / 2;
 
 		this.context.strokeRect(topLeftX, topLeftY, entity.width, entity.height);
 	}
-
+*/
 	drawName(player: Player) {
 		const x = player.x;
 		const y = player.y - player.height / 2 - 10;

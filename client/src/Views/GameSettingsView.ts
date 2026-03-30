@@ -1,4 +1,4 @@
-import { animateAndNavigate } from '../main.ts';
+import { UIManager } from '../UIManager.ts';
 import { KeyMovementManager } from '../MovementManager/KeyMovementManager.ts';
 import { MouseMovementManager } from '../MovementManager/MouseMovementManager.ts';
 import type { MovementManager } from '../MovementManager/MovementManager.ts';
@@ -47,7 +47,7 @@ export class GameSettingsView {
 		});
 		saveChoice.addEventListener('click', event => {
 			event.preventDefault();
-			animateAndNavigate(event.currentTarget as HTMLElement, 'view-accueil');
+			UIManager.animateAndNavigate(event.currentTarget as HTMLElement, 'view-accueil');
 		});
 	}
 
