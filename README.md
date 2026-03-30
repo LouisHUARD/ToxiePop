@@ -1,33 +1,29 @@
-# equipe-2 : ToxiePop
+# Equipe-2 : ToxiePop
+
+Bienvenue sur ToxiePop, un jeu de tir (Shoot 'em up) multijoueur et solo en TypeScript.
+
+Survivez a des vagues d'ennemis de plus en plus difficiles, ramassez des bonus, faites evoluer votre personnage et hissez-vous au sommet du classement. Ce projet met l'accent sur une architecture Client/Serveur robuste et le jeu en temps reel avec Socket.io.
 
 ## Diagramme de séquence
 
-## Difficultés techniques
 
-### Mouvement
 
-Une des difficultés principales du mouvement était de savoir unifier les traitements quel que soit le mode de déplacement choisi. En effet, le mouvement souris envoie une cible à atteindre, le mouvement clavier une direction à suivre.  
-Cela s'avéra plus compliqué que prévu lorsque nous avons réalisé que, lorsque socket.io faisait transiter des objets entre le client et le serveur, il ne passait que des objets littéraux, et perdait donc le polymorhpisme. Il était donc impossible de conserver la différence entre les deux types d'objets. Pendant longtemps, il a été décidé de transformer ces inputs du joueur en vecteurs vitesse directement dans le client, afin de passer au serveur uniquement la vélocité à appliquer sur le joueur.  
-Cependant, dans un effort de combattre un mouvement saccadé, nous avons opté pour une refonte de ce système, repartant d'une idée initiale d'utiliser un objet littéral MovementInput, qui contiendrait une énumération permettant de distinguer le clavier de la souris. Les calculs sont donc désormais effectuer coté serveur.
+## Fonctionnalites Principales
+* Multijoueur en temps reel : Creation de salons, choix de la difficulte et jeu en cooperation.
+* Systeme d'evolution : Le personnage change visuellement et ameliore ses tirs (jusqu'a 6 balles simultanees) en fonction de ses points de vie.
+* Bestiaire varie : Affrontez des vague de mouches, des ennemie rapide, des poissons "pompe", des tanks, et un Boss redoutable toutes les 5 vagues.
+* Classement : Sauvegarde des scores via une base de donnees SQLite3 (Filtres Quotidien, Hebdomadaire, Global).
+* Test Driven Development (TDD) : Moteur physique et logique metier couverts par des tests unitaires natifs a Node.js.
 
-Une seconde difficulté est le passage de coordonnées client à des coordonnées serveur. Ce problème n'est pas apparu immédiatement, car nous avions commencé avec un canvas à taille réduit qui partagait sa largeur et sa hauteur avec le canvas abstrait du serveur. Cependant, au passage en mode plein écran, nous avons eu des souris avec les coordonées passées par le mouvement souris. Il a été décidé, par manque de temps, de régler le problème en normalisant directement les coordonées du curseur au niveau du client.
+## Documentation detaillee
 
-La dernière difficulté du mouvement a été de différencier les modifications apportés au joueur par les MovementCalculator. En effet, le système de ralentissement à la souris était déjà fait avant celui côté clavier. Pour qu'il fonctionne, il était nécessaire de mettre à (0,0) la vélocité du joueur après son mouvement. Or, le mouvement clavier avait besoin d'incrémenter la vélocité, par un système d'accélération et de friction, il fallait séparer les traitements. Ainsi, le système de calcul de mouvement souris écrase la vélocité du joueur alors que le système clavier la modifie et la met à nul si celle ci est trop petite.
+Pour faciliter la lecture, la documentation technique et fonctionnelle a ete decoupee en plusieurs rubriques. Consultez les liens ci-dessous :
 
-### Organisation 
+1. [Installation et Lancement](./docs/INSTALL.md) : Requis, installation des dependances et demarrage.
+2. [Gameplay et Regles](./docs/GAMEPLAY.md) : Controles, personnages, ennemis et objets.
+3. [Architecture et Tests](./docs/ARCHITECTURE.md) : Structure du code, client/serveur et details du TDD.
+4. [Retrospective et Bilan](./docs/RETROSPECTIVE.md) : Difficultes techniques, points d'amelioration et fiertes de l'equipe.
+5. [Credits et Sources](./docs/CREDITS.md) : Membres de l'equipe et ressources utilisees.
 
-Louis : j'ai passé trop de temps sur la théorie du mouvement, ce qui a a créé un retard dans l'évolution du jeu, et ce pour trop peu de résutat. Cette erreur était d'autant amplifiée par le manque de temps causé par les évaluations et la seconde SAE en parallèle. Après avoir discuté de mes difficultés avec le reste de l'équipe, nous avons décidé que je mette de côté mon système pour travailler sur des tâches moins complexes et revenir dessus à la fin. J'ai aussi mal géré mes tâches git, celles-ci m'aurait aidé à garder mon organisation claire et à jour.
-
-## Points d'amélioration 
-
-### Mouvement
-
-* Unifier le calcul du mouvement souris et du mouvement clavier
-* Ajouter un système d'échelle qui permet une conversion sans problème des coordonnées client aux coordonnées serveur
-* Stocker une sucession de vecteurs de direction au sein des monstres pour leur décrire un patttern de mouvement.
-* En général, avoir un système véritablement physique, avec inertie, friction et différentes forces d'impulsion applicables à toutes les entités. Cela rendrait le jeu plus réaliste et ajouterait 
-
-## Nos fiertés 
-* Nathan :
-* Ilyes : 
-* Louis : Je suis plutôt satisfait du découpage de mon code. Même si j'ai encore du mal avec la P.O.O d'éléments web (client), je pense avoir réussi à isoler les comportements dans des classes cloisonées. Ce travail m'était important notamment à cause de la perte d'informations sur les objets au passage du serveur au client. J'ai aussi eu l'opportunité de reprendre certains systèmes établis par mes collègues pour les refactoriser, ce qui m'a poussé à identifier exactement ce que je pouvais changer tout en gardant la logique initiale. Si j'avais eu plus de temps, j'aurai aimé factoriser encore plus le code, notamment main.ts et Game.ts.
+---
+Projet realise dans le cadre de la ressource JSAE - IUT de Lille.
