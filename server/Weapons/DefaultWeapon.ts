@@ -18,6 +18,8 @@ export class DefaultWeapon extends Weapon {
 				return this.shootLevel2(owner);
 			case 4:
 				return this.shootLevel3(owner);
+			case 5:
+				return this.shootLevel3(owner);
 			default:
 				return bullets;
 		}

@@ -8,7 +8,7 @@ export class HeartBonus extends Bonus {
 	}
 
 	activate(instigator: Player, _game: GameLoop): boolean {
-		if (instigator.hp < 4) {
+		if (instigator.hp < instigator.maxHp) {
 			instigator.hp += 1;
 			return true;
 		}
