@@ -66,4 +66,10 @@ export class Player extends Entity {
 		this.score = 0;
 		this.weapon.lastTimeShot = 0;
 	}
+	softReset() {
+		this.x = 50;
+		this.y = 50;
+		this.hp = 1;
+		this.weapon.lastTimeShot = 0;
+	}
 }
