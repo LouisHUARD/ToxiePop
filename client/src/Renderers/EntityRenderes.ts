@@ -1,6 +1,6 @@
 import type { Entity } from '../../../common/fr/univlille/jsae/Entity.ts';
 import type { Player } from '../../../common/fr/univlille/jsae/Player.ts';
-import type { Monster } from '../../../server/Monster.ts';
+import type { Monster } from '../../../server/Monsters/Monster.ts';
 import { AssetManager } from '../AssetManager.ts';
 
 export class EntityRenderer {

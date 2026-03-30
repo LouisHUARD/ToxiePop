@@ -1,6 +1,6 @@
-import type { GameLoop } from './Game.ts'; // ou GameLoop.ts selon ton nom de fichier
-import { Bullet } from '../common/fr/univlille/jsae/Bullet.ts';
-import { Vector2D } from '../common/fr/univlille/jsae/Vector2D.ts';
+import type { GameLoop } from '../Game.ts'; // ou GameLoop.ts selon ton nom de fichier
+import { Bullet } from '../../common/fr/univlille/jsae/Bullet.ts';
+import { Vector2D } from '../../common/fr/univlille/jsae/Vector2D.ts';
 import { Monster } from './Monster.ts';
 
 export class BossMonster extends Monster {

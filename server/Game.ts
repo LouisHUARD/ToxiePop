@@ -3,12 +3,12 @@ import { Player } from '../common/fr/univlille/jsae/Player.ts';
 import { Bullet } from '../common/fr/univlille/jsae/Bullet.ts';
 import { Vector2D } from '../common/fr/univlille/jsae/Vector2D.ts';
 import { Bonus } from './Bonuses/Bonus.ts';
-import { ShooterMonster } from './ShooterMonster.ts';
+import { ShooterMonster } from './Monsters/ShooterMonster.ts';
 import { saveScore } from './database.ts';
-import { BossMonster } from './BossMonster.ts';
-import { Monster } from './Monster.ts';
-import { SniperMonster } from './SniperMonster.ts';
-import { LifeMonster } from './LifeMonster.ts';
+import { BossMonster } from './Monsters/BossMonster.ts';
+import { Monster } from './Monsters/Monster.ts';
+import { SniperMonster } from './Monsters/SniperMonster.ts';
+import { LifeMonster } from './Monsters/LifeMonster.ts';
 
 const SERVER_WIDTH = 1280;
 const MUR_INVISIBLE_GAUCHE = 1280 / 2 + 100;

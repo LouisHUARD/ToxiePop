@@ -1,7 +1,7 @@
-import { Entity } from '../common/fr/univlille/jsae/Entity.ts';
-import { Vector2D } from '../common/fr/univlille/jsae/Vector2D.ts';
-import { HeartBonus } from './Bonuses/HeartBonus.ts';
-import { RespawnBonus } from './Bonuses/RespawnBonus.ts';
+import { Entity } from '../../common/fr/univlille/jsae/Entity.ts';
+import { Vector2D } from '../../common/fr/univlille/jsae/Vector2D.ts';
+import { HeartBonus } from '../Bonuses/HeartBonus.ts';
+import { RespawnBonus } from '../Bonuses/RespawnBonus.ts';
 
 export class Monster extends Entity {
 	hp: number;
