@@ -10,7 +10,6 @@ import { AssetManager } from './AssetManager.ts';
 import { KeyMovementManager } from './MovementManager/KeyMovementManager.ts';
 import { MouseMovementManager } from './MovementManager/MouseMovementManager.ts';
 import type { Player } from '../../common/fr/univlille/jsae/Player.ts';
-import type { ScoreEntry } from '../../common/fr/univlille/jsae/EventTypes.ts';
 import { GameSettingsView } from './Views/GameSettingsView.ts';
 import type { MovementManager } from './MovementManager/MovementManager.ts';
 import { EntityRenderer } from './Renderers/EntityRenderes.ts';

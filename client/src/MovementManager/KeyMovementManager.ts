@@ -35,6 +35,7 @@ export class KeyMovementManager implements MovementManager {
     }
 
 	handleKeyDownOnCanvas(event: KeyboardEvent) {
+        if (event.target instanceof HTMLInputElement) return;
         const k = event.key.toLowerCase();
         if (k === this.keyRight ) { event.preventDefault(); this.right = true; }
         if (k === this.keyLeft ) { event.preventDefault(); this.left = true; }
@@ -43,6 +44,7 @@ export class KeyMovementManager implements MovementManager {
     }
 
 	handleKeyUpOnCanvas(event: KeyboardEvent) {
+        if (event.target instanceof HTMLInputElement) return;
         const k = event.key.toLowerCase();
         if (k === this.keyRight ) { event.preventDefault(); this.right = false; }
         if (k === this.keyLeft ) { event.preventDefault(); this.left = false; }

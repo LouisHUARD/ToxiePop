@@ -1,4 +1,3 @@
-import { Vector2D } from '../../../common/fr/univlille/jsae/Vector2D.ts';
 import MouseMovementInput from '../../../common/fr/univlille/MovementInputs/MouseMovementInput.ts';
 import type { MovementInput } from '../../../common/fr/univlille/MovementInputs/MovementInput.ts';
 import type { MovementManager } from './MovementManager.ts';

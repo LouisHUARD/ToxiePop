@@ -13,7 +13,6 @@ import type {
 } from '../common/fr/univlille/jsae/EventTypes.ts';
 import { GameLoop } from './Game.ts';
 import { Player } from '../common/fr/univlille/jsae/Player.ts';
-import type { Vector2D } from '../common/fr/univlille/jsae/Vector2D.ts';
 import { getTopScores } from './database.ts';
 import { MovementCalculator } from './MovementCalculators/MovementCalculator.ts';
 import type { MovementInput } from '../common/fr/univlille/MovementInputs/MovementInput.ts';
