@@ -1,0 +1,79 @@
+@startuml diagrammeSequence
+
+title Diagramme de séquence
+
+actor       User       as user
+participant Client as client
+participant Serveur as serveur
+database    Database    as db
+
+group Login
+user -> client : Saisie pseudo
+user -> client : Choix couleur sprite
+user -> client : Clic sur "Continuer"
+end
+group Paramètres
+user -> client : Choix difficulté
+user -> client : Choix paramètres
+client -> client : Mise à jour paramètres
+end
+
+alt Partie solo
+    user -> client : Lancer partie Solo
+    activate client
+    client -> serveur : Création partie solo
+    activate serveur
+else Parti multi
+    user -> client : Créer partie multi
+    client -> serveur : Création partie multi et ajout aux rooms
+else Rejoindre room
+    user -> client : Afficher rooms
+    client -> serveur : Demande liste des rooms
+    serveur -> client : Envoi des rooms
+    client -> user : Affiche rooms
+    user -> client : Choisit rooms
+    client -> serveur : Rejoindre room correspondante
+end
+
+client -> client : Render
+
+user -> client : Demande la pause
+client -> serveur : Cet user demande la pause
+serveur -> serveur : Accorde ou non la pause
+client -> serveur : Reprendre partie
+
+
+loop GameLoop
+    user -> client : Mouvement (souris/clavier)
+    client -> serveur : Le joueur se déplace
+    user -> client : Tir
+    client -> serveur : Le joueur tire
+    serveur -> serveur : Mise à jour de la partie
+    serveur -> client : Envoie de la liste des entités
+    client -> user : Affichage du jeu
+    serveur -> db : Mort du joueur, ajout à la base
+end
+
+deactivate serveur
+alt Mort de tous les joueurs
+    serveur -> client : GameOver
+    client -> user : Ecran rejouer
+    user -> client : Rejouer
+    client -> serveur : RestartGame (Retour dans la partie)
+else Deconnexion/Retour en arrière
+    client -> serveur : Deconnecter / Quitter partie
+end 
+deactivate client
+
+user -> client : Demande affichage classement
+activate client
+client -> db : Demande données classement
+deactivate client
+activate db
+db -> client : Retour affichage classement
+deactivate db
+activate client
+client -> user : Affiche classement
+deactivate client
+
+@enduml
