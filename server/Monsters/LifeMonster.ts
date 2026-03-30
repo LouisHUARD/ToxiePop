@@ -1,5 +1,5 @@
 import { Monster } from './Monster.ts';
-import type { GameLoop } from '../Game.ts';
+import type { Game } from '../Game.ts';
 import { Bullet } from '../../common/fr/univlille/jsae/Bullet.ts';
 import { Vector2D } from '../../common/fr/univlille/jsae/Vector2D.ts';
 
@@ -24,7 +24,7 @@ export class LifeMonster extends Monster {
         this.nextShootDelay = 100 + Math.random() * 40; // Recharge plus longue que les autres
     }
 
-    tryShoot(gameLoop: GameLoop) {
+    tryShoot(gameLoop: Game) {
         this.shootTimer++;
 
         if (this.shootTimer >= this.nextShootDelay) {

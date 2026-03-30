@@ -1,6 +1,6 @@
 import { Entity } from '../../common/fr/univlille/jsae/Entity.ts';
 import type { Player } from '../../common/fr/univlille/jsae/Player.ts';
-import type { GameLoop } from '../Game.ts';
+import type { Game } from '../Game.ts';
 
 export class Bonus extends Entity {
 	type: string;
@@ -19,7 +19,7 @@ export class Bonus extends Entity {
 		this.speedX = 2;
 	}
 
-	activate(_instigator: Player, _game: GameLoop): boolean {
+	activate(_instigator: Player, _game: Game): boolean {
 		return false;
 	}
 }

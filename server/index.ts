@@ -11,13 +11,13 @@ import type {
 	SocketData,
 	RoomInfo,
 } from '../common/fr/univlille/jsae/EventTypes.ts';
-import { GameLoop } from './Game.ts';
+import { Game } from './Game.ts';
 import { Player } from '../common/fr/univlille/jsae/Player.ts';
 import { getTopScores } from './database.ts';
 import { MovementCalculator } from './MovementCalculators/MovementCalculator.ts';
 import type { MovementInput } from '../common/fr/univlille/MovementInputs/MovementInput.ts';
 
-const activeGames = new Map<string, GameLoop>(); // une map avec toutes les games en cour que ce soit solo ou multi, le string est l'id de la room (socket.id) et gameloop c'est le jeu en soit
+const activeGames = new Map<string, Game>(); // une map avec toutes les games en cour que ce soit solo ou multi, le string est l'id de la room (socket.id) et gameloop c'est le jeu en soit
 const publicRooms = new Map<string, RoomInfo>(); // une map avec toutes les rooms en cour, le string est l'id de la room (socket.id) et RoomInfo les infos(maxPlayer, host ...)
 
 // la fonction affiche pour tous la liste des rooms
@@ -81,7 +81,7 @@ const io = new IOServer<
 io.on('connection', socket => {
 	console.log(`Nouvelle connexion du client ${socket.id}`);
 
-	const movementCalculator = new MovementCalculator();
+	let movementCalculator = new MovementCalculator();
 
 	let currentRoomId: string | null = null;
 	let player: Player;
@@ -89,7 +89,7 @@ io.on('connection', socket => {
 	// Rejoindre la partie la partie solo
 	socket.on('requestJoiningGame', (username, sprite, difficulty) => {
 		currentRoomId = `solo_${socket.id}`; // L'ID unique de la game solo
-		const newGame = new GameLoop();
+		const newGame = new Game();
 		newGame.difficulty = difficulty;
 		player = newGame.addOnePlayer(socket.id, username, sprite, difficulty);
 		activeGames.set(currentRoomId, newGame); // j'ajoute la nouvelle partie a la map
@@ -106,7 +106,7 @@ io.on('connection', socket => {
 	socket.on('createRoom', (username, sprite, maxPlayers, difficulty) => {
 		currentRoomId = `room_${socket.id}`; // L'ID unique de la room
 
-		const newGame = new GameLoop();
+		const newGame = new Game();
 		newGame.difficulty = difficulty;
 		player = newGame.addOnePlayer(socket.id, username, sprite, difficulty);
 		activeGames.set(currentRoomId, newGame); // on met la room dans la liste des rooms
@@ -254,6 +254,7 @@ io.on('connection', socket => {
 					}
 				}
 				let existingPlayer = myGame.playerList.find(p => p.id === socket.id);
+				movementCalculator = new MovementCalculator();
 				const diff = myGame.difficulty;
 				if (existingPlayer) {
 					existingPlayer.reset();

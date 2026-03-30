@@ -1,5 +1,5 @@
 import { Monster } from './Monster.ts';
-import type { GameLoop } from '../Game.ts';
+import type { Game } from '../Game.ts';
 import { Bullet } from '../../common/fr/univlille/jsae/Bullet.ts';
 import { Vector2D } from '../../common/fr/univlille/jsae/Vector2D.ts';
 
@@ -22,7 +22,7 @@ export class SniperMonster extends Monster {
         this.nextShootDelay = 150 + Math.random() * 100;
     }
 
-    tryShoot(gameLoop: GameLoop) {
+    tryShoot(gameLoop: Game) {
         this.shootTimer++;
 
         if (this.shootTimer >= this.nextShootDelay) {

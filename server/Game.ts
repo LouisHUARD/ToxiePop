@@ -13,7 +13,7 @@ import { LifeMonster } from './Monsters/LifeMonster.ts';
 const SERVER_WIDTH = 1280;
 const MUR_INVISIBLE_GAUCHE = 1280 / 2 + 100;
 
-export class GameLoop {
+export class Game {
 	entities: Array<Entity>;
 	playerList: Array<Player>;
 	monsterList: Array<Monster>;
@@ -573,7 +573,6 @@ export class GameLoop {
 	}
 
 	update() {
-		console.log(this.deadPlayers);
 		this.survivalTime++;
 		this.updatePlayers();
 		this.updateMonsters();

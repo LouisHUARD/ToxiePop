@@ -1,5 +1,5 @@
 import type { Player } from '../../common/fr/univlille/jsae/Player.ts';
-import type { GameLoop } from '../Game.ts';
+import type { Game } from '../Game.ts';
 import { Bonus } from './Bonus.ts';
 
 export class HeartBonus extends Bonus {
@@ -7,7 +7,7 @@ export class HeartBonus extends Bonus {
 		super(x, y, 50, 50, 'heart', 'heart');
 	}
 
-	activate(instigator: Player, _game: GameLoop): boolean {
+	activate(instigator: Player, _game: Game): boolean {
 		if (instigator.hp < instigator.maxHp) {
 			instigator.hp += 1;
 			return true;
