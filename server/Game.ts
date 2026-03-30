@@ -9,6 +9,8 @@ import { BossMonster } from './Monsters/BossMonster.ts';
 import { Monster } from './Monsters/Monster.ts';
 import { SniperMonster } from './Monsters/SniperMonster.ts';
 import { LifeMonster } from './Monsters/LifeMonster.ts';
+import { PlayerFactory } from './PlayerFactory.ts';
+import { MonsterSpawner } from './MonsterSpawner.ts';
 
 const SERVER_WIDTH = 1280;
 const MUR_INVISIBLE_GAUCHE = 1280 / 2 + 100;
@@ -70,60 +72,12 @@ export class Game {
 		return player;
 	}
 
-	addOnePlayer(
-		id: string,
-		username: string,
-		sprite_received: string,
-		diff: 'easy' | 'medium' | 'hard'
-	) {
-		//configuration par défaut
-		let correct_spritesheet_name = 'perso0';
-		let frames = 1;
-		let speed = 10;
-
-		switch (sprite_received) {
-			case 'perso0':
-				correct_spritesheet_name = 'toxie';
-				frames = 4;
-				speed = 6;
-				break;
-			case 'perso1':
-				correct_spritesheet_name = 'toxie2';
-				frames = 4;
-				speed = 6;
-				break;
-			case 'perso2':
-				correct_spritesheet_name = 'toxie3';
-				frames = 4;
-				speed = 6;
-				break;
-		}
-
-		let maxHp = 4;
-		if (diff === 'easy') maxHp = 5;
-		if (diff === 'hard') maxHp = 3;
-
-		// On crée le joueur avec le  nom de spritesheet
-		const player = new Player(
-			id,
-			correct_spritesheet_name,
-			50,
-			50,
-			100,
-			100,
-			username
-		);
-		player.maxHp = maxHp;
-
-		// configure animation SPÉCIFIQUE
-		player.totalFrames = frames;
-		player.animationSpeed = speed;
-
-		this.entities.push(player);
-		this.playerList.push(player);
-		return player;
-	}
-
+	addOnePlayer(id: string, username: string, sprite_received: string, diff: 'easy' | 'medium' | 'hard') {
+        const player = PlayerFactory.createPlayer(id, username, sprite_received, diff);
+        this.entities.push(player);
+        this.playerList.push(player);
+        return player;
+    }
 	resetGame() {
 		this.playerList = [];
 		this.monsterList = [];
@@ -143,54 +97,7 @@ export class Game {
 		this.isGameOver = false;
 	}
 
-	createPlayerBullet(
-		player: Player,
-		offsetY: number,
-		vitesseX: number,
-		vitesseY: number
-	) {
-		const startX = player.x + 30;
-		const startY = player.y + offsetY;
 
-		const bullet = new Bullet(
-			startX,
-			startY,
-			new Vector2D(vitesseX, vitesseY),
-			player.id
-		);
-
-		this.bulletList.push(bullet);
-		this.entities.push(bullet);
-	}
-
-	shootLevel1(player: Player) {
-		// Tout droit
-		this.createPlayerBullet(player, 0, 7, 0);
-	}
-
-	shootLevel2(player: Player) {
-		this.shootLevel1(player);
-
-		// Diagonale Haut
-		this.createPlayerBullet(player, -10, 7, -3);
-
-		// Diagonale Bas
-		this.createPlayerBullet(player, 10, 7, 3);
-	}
-
-	shootLevel3(player: Player) {
-		// Doubles tout droit
-		this.createPlayerBullet(player, -10, 7, 0);
-		this.createPlayerBullet(player, 10, 7, 0);
-
-		// Doubles Diagonale Haut
-		this.createPlayerBullet(player, -20, 7, -3);
-		this.createPlayerBullet(player, 0, 7, -3);
-
-		// Doubles Diagonale Bas
-		this.createPlayerBullet(player, 0, 7, 3);
-		this.createPlayerBullet(player, 20, 7, 3);
-	}
 
 	checkCollision(entity1: Entity, entity2: Entity): boolean {
 		return entity1.collidesWith(entity2);
@@ -226,57 +133,16 @@ export class Game {
 	}
 
 	spawnMoucheCluster() {
-		const nbMouches = Math.floor(Math.random() * 4) + 3;
+        const mouches = MonsterSpawner.spawnMoucheCluster();
+        this.monsterList.push(...mouches);
+        this.entities.push(...mouches);
+    }
 
-		// La vitesse de tout le groupe
-		const sharedSpeedY = 1 + Math.random() * 1.5;
-		const sharedSpeedX = -(2 + Math.random() * 2);
-
-		// On choisit un X de départ aléatoire MAIS strictement à droite du mur invisible
-		const zoneDispo = SERVER_WIDTH - MUR_INVISIBLE_GAUCHE;
-		const startX = MUR_INVISIBLE_GAUCHE + 50 + Math.random() * (zoneDispo - 50);
-
-		const startY = -100;
-
-		for (let i = 0; i < nbMouches; i++) {
-			// On reprend ta logique d'écart pour la file indienne
-			const ecart = i * 40;
-
-			// On décale chaque mouche vers le haut et la droite par rapport à la première
-			// (Comme sharedSpeedX est négatif, le "-" la repousse bien vers la droite)
-			const spawnX = startX - sharedSpeedX * ecart;
-			const spawnY = startY - sharedSpeedY * ecart;
-
-			const monstre = new Monster(spawnX, spawnY, 50, 50);
-
-			monstre.speedX = sharedSpeedX;
-			monstre.speedY = sharedSpeedY;
-			monstre.direction = new Vector2D(sharedSpeedX, sharedSpeedY);
-
-			this.monsterList.push(monstre);
-			this.entities.push(monstre);
-		}
-	}
-
-	spawnShooter() {
-		const spawnX = SERVER_WIDTH;
-		const spawnY = 50 + Math.random() * 600;
-
-		// Tirage au sort pour choisir quel monstre apparaît
-		const randomChance = Math.random();
-		let newMonster;
-
-		if (randomChance < 0.33) {
-			newMonster = new SniperMonster(spawnX, spawnY, this.currentWave); // 33% de chance Sniper
-		} else if (randomChance < 0.66) {
-			newMonster = new LifeMonster(spawnX, spawnY, this.currentWave); // 33% de chance Tank
-		} else {
-			newMonster = new ShooterMonster(spawnX, spawnY, this.currentWave); // 34% de chance Normal
-		}
-
-		this.monsterList.push(newMonster);
-		this.entities.push(newMonster);
-	}
+    spawnShooter() {
+        const shooter = MonsterSpawner.spawnShooter(this.currentWave);
+        this.monsterList.push(shooter);
+        this.entities.push(shooter);
+    }
 
 	// savoir si il reste des gens avec des pv en partie
 	gameOver() {
@@ -506,12 +372,10 @@ export class Game {
 
 	// Fonction pour faire spawn le boss
 	spawnBoss() {
-		const spawnX = SERVER_WIDTH + 150; // Reste sur la droite
-		const spawnY = 360; // Au milieu verticalement
-		const boss = new BossMonster(spawnX, spawnY, this.currentWave);
-		this.monsterList.push(boss);
-		this.entities.push(boss);
-	}
+        const boss = MonsterSpawner.spawnBoss(this.currentWave);
+        this.monsterList.push(boss);
+        this.entities.push(boss);
+    }
 
 	updateAnimations() {
 		// On avance le compteur d'animation
