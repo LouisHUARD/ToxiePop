@@ -27,7 +27,7 @@ export class Monster extends Entity {
 		const roll = Math.random();
 		if (roll < 0.05) {
 			return new RespawnBonus(this.x, this.y);
-		} else if (roll < 1.0) {
+		} else if (roll < 0.2) {
 			return new HeartBonus(this.x, this.y);
 		} else {
 			return null;

@@ -16,6 +16,8 @@ Louis : j'ai passé trop de temps sur la théorie du mouvement, ce qui a a cré�
 
 Ilyes : J'ai dû jongler entre la création graphique et le développement de la logique côté serveur . Pour ne pas me disperser, j'ai procédé de manière itérative : je m'assurais d'abord qu'un sprite s'affichait correctement sur le client, puis je codais son comportement spécifique côté serveur, avant de l'intégrer définitivement à la boucle de jeu.
 
+Nathan : Sur le début, j'étais plutôt coté client. Puis je me suis rapidement penché sur la partie liaisons entre le client et le serveur avec des systèmes de room, base de données... Je me suis aussi occupé du coté HTML pour creer les vues.
+
 ## Points d'amélioration 
 
 ### Mouvement
@@ -30,7 +32,9 @@ Ilyes : J'ai dû jongler entre la création graphique et le développement de la
 * Intégrer des effets de particules (explosions des ennemies, tirs de lasers, quand on prend des dégats) pour améliorer le retour visuel et le dynamisme des combats.
 
 ## Nos fiertés 
-* Nathan :
+* Nathan : Je suis assez fier d'avoir réussi à réaliser le système de room, j'ai appris énormément de choses durant ce projet que ce soit les liaisons serveur-client mais aussi coté BDD, et tout ce qui est logique. Je me suis beaucoup amélioré en tout ce qui est logique et savoir quoi et comment faire. J'aurais aimé un peu plus factorisé les codes.
+Mais sinon de mon coté j'ai pu perfectionnez mon travail d'équipe.
+
 * Ilyes : Ce dont je suis le plus fier sur ce projet, c'est clairement la partie graphique. J'ai adoré réaliser les sprites, imaginer les évolutions de Toxie et designer tous les différents monstres (la mouche, le sniper, le tank, le boss). Donner une véritable identité visuelle et voir ses propres créations pixel-art s'animer à l'écran pour attaquer les joueurs en multijoueur est extrêmement gratifiant.
 
 * Louis : Je suis plutôt satisfait du découpage de mon code. Même si j'ai encore du mal avec la P.O.O d'éléments web (client), je pense avoir réussi à isoler les comportements dans des classes cloisonées. Ce travail m'était important notamment à cause de la perte d'informations sur les objets au passage du serveur au client. J'ai aussi eu l'opportunité de reprendre certains systèmes établis par mes collègues pour les refactoriser, ce qui m'a poussé à identifier exactement ce que je pouvais changer tout en gardant la logique initiale. Si j'avais eu plus de temps, j'aurai aimé factoriser encore plus le code, notamment main.ts et Game.ts.
